@@ -1,0 +1,13 @@
+stopifnot(nzchar(Sys.getenv("SLURM_JOB_ID")))
+repo <- Sys.getenv("SUSIELMM_REPO_DIR", "/cv/home/chub9/R/dev/susielmm")
+check_root <- Sys.getenv("JOST_ALL_NTC_ROOT", "/cv/scratch/u/chub9/susielmm/jost_all_ntc_check")
+crossfit_root <- "/cv/scratch/u/chub9/susielmm/jost_crossfit"
+Sys.setenv(JOST_COMPARISON_ROOT = check_root)
+source(file.path(repo, "inst/manuscript/real_data_examples/jost_comparison/common.R"))
+suppressPackageStartupMessages(library(susieLMM))
+assets <- file.path(check_root, "assets")
+results <- file.path(check_root, "results")
+summary_dir <- file.path(repo, "inst/manuscript/real_data_examples/jost_all_ntc_check/summary")
+dir.create(assets, recursive = TRUE, showWarnings = FALSE)
+dir.create(results, recursive = TRUE, showWarnings = FALSE)
+dir.create(summary_dir, recursive = TRUE, showWarnings = FALSE)

@@ -1,0 +1,448 @@
+\documentclass[11pt]{article}
+\ifdefined\pdfminorversion\pdfminorversion=7\fi
+\usepackage{bc_template}
+\usepackage{xr-hyper}
+\usepackage[utf8]{inputenc}
+
+% to refer to main and add "S" in front
+\externaldocument[][nocite]{main}
+
+% reset figure/table counter
+\renewcommand{\thefigure}{S\arabic{figure}}
+\setcounter{figure}{0}
+\renewcommand{\thesection}{S\arabic{section}}
+\setcounter{section}{0}
+% \renewcommand{\thealgorithm}{S\arabic{algorithm}}
+% \setcounter{algorithm}{0}
+
+\usepackage{authblk} % Allows the \author[1] and \affil[1] syntax
+
+
+\title{Supplement to: susieLMM improves statistical power and reduces false positives in RNA fingerprinting}
+
+\author[1,*]{Benjamin B. Chu}
+\author[1]{Meena Subramaniam}
+\author[1]{Sandra Melo Carlos}
+\author[1]{William F.\ Forrest}
+\author[1,*]{Jake Yeung}
+
+%  \affil[1]{Research \& Early Development (gRED), \orgname{Genentech}, \orgaddress{\street{1 DNA Way}, \city{South San Francisco}, \postcode{94080}, \state{CA}, \country{USA}}}
+
+\affil[1]{Research \& Early Development (gRED), Genentech, 1 DNA Way, South San Francisco, 94080, CA, USA}
+\affil[*]{Corresponding author: chub9@gene.com, yeungj3@gene.com}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\section{Algorithm details}\label{sec:algorithm_details}
+
+In this section we provide more optimization details on how susieLMM estimates parameters. 
+
+\subsection{\texorpdfstring{Estimating $\sigma_g^2$ and $\sigma^2$ (profile likelihood approach)}{Estimating variance components (profile likelihood approach)}}
+
+Suppose we have the current estimate of $\bbeta = \sum_{l=1}^L\bbeta_l$, denote them as $\bar{\bbeta}_1,...,\bar{\bbeta}_L$ (e.g. the output of each outer loop in SuSiE algorithm). We can update $\sigma_g^2, \sigma^2$ by maximizing the Gaussian profile likelihood:
+\begin{align}\label{eq:IBSS_profile_logl}
+    \cL(\sigma_g^2, \sigma^2 | \bar{\bbeta}_1,...,\bar{\bbeta}_L) 
+    &= -\frac{1}{2}\left(\log\det(\sigma_g^2\bSigma + \sigma^2\bI) +  \be^t\left(\sigma_g^2\bSigma + \sigma^2\bI\right)^{-1}\be\right) + c
+\end{align}
+where $\be = \by - \bX\sum_{l=1}^L{\bar{\bbeta}_l}$. 
+
+At first glance, maximizing equation \eqref{eq:IBSS_profile_logl} is a 2D optimization problem. However, we can apply the "ratio trick" \cite{patterson1971recovery,kang2008efficient} by defining $\delta = \sigma_g^2 / \sigma^2$. Then
+\begin{align*}
+    \sigma_g^2\bSigma + \sigma^2\bI = \sigma^2(\delta\bSigma + \bI) \equiv \sigma^2\bV_{\delta}.
+\end{align*}
+Using eigen-decomposition $\bSigma = \bU \text{diag}(\blambda)\bU^t$, the matrix $\bV_{\delta} = \delta\bSigma + \bI = \bU(\text{diag}(\delta\lambda_i + 1))\bU^t$, and the profile loglikelihood becomes:
+\begin{align}\label{eq:opt_2d}
+    \cL(\sigma^2, \delta | \bar{\bbeta}_1,...,\bar{\bbeta}_L) 
+    &= -\frac{1}{2}\left(\log\det(\sigma^2\bV_\delta) + \be^t[\sigma^2\bV_\delta]^{-1}\be)\right) +c \nonumber \\
+    &= -\frac{n}{2}\log(\sigma^2) - \frac{1}{2}\sum_{i=1}^n \log(\delta\lambda_i + 1) - \frac{1}{2\sigma^2}\be^T \bV_{\delta}^{-1} \be + c.
+\end{align}
+Now for any fixed $\delta$, we can maximize \eqref{eq:opt_2d} with respect to $\sigma^2$. This yields a closed-form solution:
+\begin{eqnarray*}
+    \hat{\sigma}^2 &=& \frac{1}{n} \be^t \bV_{\delta}^{-1} \be.
+\end{eqnarray*}
+Substituting $\hat{\sigma}^2$ back into \eqref{eq:opt_2d} yields the profile loglikelihood as a function of $\delta$ alone:
+\begin{align}\label{eq:profile_delta}
+    \cL_{prof}(\delta) 
+    &= -\frac{n}{2}\log\left( \frac{1}{n} \be^t\bV_\delta^{-1}\be \right) - \frac{1}{2}\sum_{i=1}^n \log(\delta\lambda_i + 1) - \frac{n}{2} \nonumber \\
+    &= -\frac{n}{2}\log\left(\frac{1}{n} \sum_{i=1}^n \frac{(\bU^t\be)_i^2}{1 + \delta\lambda_i}\right) - \frac{1}{2}\sum_{i=1}^n \log(\delta\lambda_i + 1) - \frac{n}{2}
+\end{align}
+This reduces the original 2D optimization problem to a 1D optimization. In practice, we maximize equation \eqref{eq:profile_delta} using Brent's method within the search space $\delta \in (0, 10^7)$. 
+
+\subsection{Running standard SuSiE in rotated space}\label{sec:rotated_susie}
+
+Note if we applied eigen-decomposition to $\bSigma = \bU\blambda\bU^t$, then
+\begin{align*}
+    \bW = \left(\sigma_g^2\bSigma + \sigma^2\bI\right)^{-1/2} = \left(\sigma_g^2\bU\blambda\bU^t + \sigma^2\bU\bU^t\right)^{-1/2} = \bU(\sigma_g^2\blambda + \sigma^2\bI)^{-1/2}\bU^t.
+\end{align*}
+If we define vector $\bd$ with elements
+\begin{eqnarray*}
+    d_j &\equiv& \sigma_g^2\lambda_j + \sigma^2,
+\end{eqnarray*}
+then the rotation with $\bW$ becomes
+\begin{align*}
+    \by^* &= \bW\by = \bU\text{diag}(\bd^{-1/2})\bU^t\by\\
+    \bX^* &= \bW\bX = \bU\text{diag}(\bd^{-1/2})\bU^t\bX.
+\end{align*}
+We claim we can ignore the left multiplication by $\bU$: for any $\bbeta$,
+\begin{align*}
+    \|\bW\by - \bW\bX\bbeta\|_2^2
+    &= \|\bU\text{diag}(\bd^{-1/2})\bU^t(\by-\bX\bbeta)\|_2^2 = \|\text{diag}(\bd^{-1/2})\bU^t(\by-\bX\bbeta)\|_2^2,
+\end{align*}
+because left-multiplication by the orthogonal matrix $\bU$ preserves Euclidean norms. Thus, instead of forming $\bW\by$ and $\bW\bX$ explicitly, we can run the SuSiE update on $\text{diag}(\bd^{-1/2})\bU^t\by$ and $\text{diag}(\bd^{-1/2})\bU^t\bX$. These quantities are easy to compute given new $\sigma_g^2, \sigma^2$ once $\bU^t\by$ and $\bU^t\bX$ have been pre-computed.
+
+The final algorithm is summarized below.
+
+\begin{algorithm}[H]
+\caption{susieLMM (profile likelihood)}\label{alg:modified_IBSS}
+\KwData{$\by, \bX, \bSigma$}
+Eigen-decomposition: $(\bU, \blambda) \gets \bSigma$\\
+Pre-rotate data: $\tilde{\by} \gets \bU^t\by$ and $\tilde{\bX} \gets \bU^t\bX$\\
+Initialize $\sigma^2 \gets \text{Var}(\by)/2$, $\sigma_g^2 \gets 0$, and $\bar{\bbeta}_l = 0$ for $l = 1,...,L.$\\
+\While{not converged} {
+    $\mathbf{d} \gets \sigma_g^2\blambda + \sigma^2\mathbf{1}$\\
+    $\by^*_i \gets \tilde{\by}_i / \sqrt{d_i} \quad \forall i$ \\
+    $\bX^*_i \gets \tilde{\bX}_i / \sqrt{d_i} \quad \forall i \text{ (row-wise scaling)}$\\
+    Run one SuSiE iteration on $(\by^*, \bX^*)$ with residual variance fixed to 1 to update $\bar{\bbeta}_l$ for $l = 1,...,L$ \\
+    $\tilde{\be} \gets \tilde{\by} - \tilde{\bX}\sum \bar{\bbeta}_l$\\
+    $\delta \gets \arg\max_{\delta} \left[ -\frac{n}{2}\log\left(\frac{1}{n} \sum_{i=1}^n \frac{\tilde{e}_i^2}{1 + \delta\lambda_i}\right) - \frac{1}{2}\sum_{i=1}^n \log(1 + \delta\lambda_i) \right]$\\
+    $\sigma^2 \gets \frac{1}{n} \sum_{i=1}^n \frac{\tilde{e}_i^2}{1 + \delta\lambda_i}$\\
+    $\sigma_g^2 \gets \delta \sigma^2$
+}
+\end{algorithm}
+
+\subsection{\texorpdfstring{Estimating $\sigma_g^2$ and $\sigma^2$ (ELBO approach)}{Estimating variance components (ELBO approach)}}
+
+In Algorithm \eqref{alg:modified_IBSS}, we maximized the profile likelihood while holding the regression coefficients $\hat{\bbeta}$ fixed. This approach ignores the posterior uncertainty in $\bbeta$.
+
+To account for this uncertainty, we can maximize the evidence lower bound (ELBO) instead, which is the approach described in the main paper. Because the prior for $\bbeta$  does not depend on $\sigma_g^2$ or $\sigma^2$, the KL divergence term is constant for fixed variational posterior $q$. Thus, ELBO is equivalent to the expected loglikelihood under the variational posterior $q(\bbeta)$:
+\begin{eqnarray*}
+    \mathcal{L}_{ELBO} &=& -\frac{1}{2} \log\det(\bV) - \frac{1}{2} E_q [(\by - \bX\bbeta)^t \bV^{-1} (\by - \bX\bbeta)] + c\\
+    &=& \underbrace{-\frac{1}{2} \log\det(\bV) - \frac{1}{2}(\by - \bX\hat{\bbeta})^t \bV^{-1} (\by - \bX\hat{\bbeta})}_{\text{Same as eq \eqref{eq:IBSS_profile_logl}}} - \underbrace{\frac{1}{2}\text{Tr}(\bX^t \bV^{-1} \bX \Var(\bbeta))}_{\text{Correction term}}.
+\end{eqnarray*}
+The second equality follows from the identity $E(Z^t\bA Z) = \bmu^t\bA\bmu + \Tr(\bA\bSigma)$ where $Z$ have mean $\bmu$ variance $\bSigma$. The correction term $\Tr(\bX^t \bV^{-1} \bX \Var(\bbeta))$ accounts for the variability of predictions due to uncertainty in $\bbeta$. As the posterior for $\bbeta$ becomes sharper, $\Var(\bbeta) \to 0$, and the ELBO converges to the profile likelihood.
+
+To apply the ratio trick here, recall $\bV = \sigma^2 \bV_\delta$ where $\bV_{\delta} = \delta\bSigma + \bI = \bU(\text{diag}(\delta\lambda_i + 1))\bU^t$ and $\delta = \sigma_g^2 / \sigma^2$. For a fixed $\delta$, the part of the ELBO depending on $\sigma^2$ can be written as
+\begin{align*}
+    \cL_{ELBO}(\sigma^2 \mid \delta, q)
+    =
+    -\frac{n}{2}\log(\sigma^2)
+    - \frac{1}{2\sigma^2} Q_\delta(q) + c,
+\end{align*}
+where
+\begin{align*}
+    Q_\delta(q)
+    =
+    E_q \left[ (\by - \bX\bbeta)^t \bV_\delta^{-1} (\by - \bX\bbeta) \right].
+\end{align*}
+Maximizing $\cL_{ELBO}(\sigma^2 \mid \delta, q)$ with respect to $\sigma^2$ gives
+\begin{align}\label{eq:sigma2_ELBO_start}
+    \hat{\sigma}^2_{ELBO}(\delta) = \frac{1}{n} Q_\delta(q).
+\end{align}
+It remains to compute $Q_\delta(q)$ efficiently. Let $\bar{\bbeta}=E_q(\bbeta)$, $\be = \by - \bX\bar{\bbeta}$, $\tilde{\be} = \bU^t\be$, and $\tilde{\bX} = \bU^t\bX$. First,
+\begin{align*}
+    Q_\delta(q)
+    &=
+    \be^t\bV_\delta^{-1}\be
+    +
+    \Tr\left(\bX^t\bV_\delta^{-1}\bX\Var_q(\bbeta)\right)\\
+    &=
+    \sum_{i=1}^n \frac{\tilde{e}_i^2}{1+\delta\lambda_i}
+    +
+    \sum_{i=1}^n \frac{\Var_q(\tilde{\bx}_i^t\bbeta)}{1+\delta\lambda_i},
+\end{align*}
+where $\tilde{\bx}_i^t$ is row $i$ of $\tilde{\bX}$. The first term is the rotated residual at the posterior mean, and the second term is the posterior uncertainty in the fitted value for that rotated sample. Thus,
+\begin{align}\label{eq:sigma2_ELBO}
+    \hat{\sigma}^2_{ELBO}(\delta)
+    =
+    \frac{1}{n} \sum_{i=1}^n \frac{\tilde{e}_i^2 + \tau_i}{1 + \delta\lambda_i}, \quad \tau_i = \Var_q(\tilde{\bx}_i^t\bbeta).
+\end{align}
+How can we compute $\tau_i$? We use the same variational family as SuSiE
+\cite{wang2020simple}, which approximates the exact posterior with a product
+over single effects $p(\bbeta^{(1)},...,\bbeta^{(L)} | \by) \approx q(\bbeta^{(1)},...,\bbeta^{(L)}) = \prod_{l=1}^L q_l(\bbeta^{(l)}).$ Then, because $\bbeta = \sum_l \bbeta^{(l)}$, we have
+\begin{align*}
+    \tau_i
+    &= \Var_q(\tilde{\bx}_i^t\bbeta)
+    = \sum_{l=1}^L \Var_q(\tilde{\bx}_i^t\bbeta^{(l)})
+    = \sum_{l=1}^L \left[
+        \sum_{j=1}^p \tilde{x}_{ij}^2 E_q\{(\beta_j^{(l)})^2\}
+        -
+        \left(\sum_{j=1}^p \tilde{x}_{ij} E_q\{\beta_j^{(l)}\}\right)^2
+    \right].
+\end{align*}
+The first and second moments of $\beta_j^{(l)}$ are obtained directly from the posterior summaries returned by the inner SuSiE fit. Substituting $\hat{\sigma}^2_{ELBO}$ back into the objective function yields a profile ELBO for $\delta$ similar to eq \eqref{eq:profile_delta}, but with the squared residuals replaced by expected squared residuals $(\tilde{e}_i^2 + \tau_i)$.
+
+The resulting algorithm is summarized in Algorithm \eqref{alg:modified_IBSS_ELBO}.
+
+\begin{algorithm}[H]
+\caption{susieLMM (ELBO Maximization)}\label{alg:modified_IBSS_ELBO}
+\KwData{$\by, \bX, \bSigma$}
+Eigen-decomposition: $(\bU, \blambda) \gets \bSigma$\\
+Pre-rotate data: $\tilde{\by} \gets \bU^t\by$ and $\tilde{\bX} \gets \bU^t\bX$\\
+Pre-compute squared rotated design: $\mathbf{S} \gets \tilde{\bX} \circ \tilde{\bX}$ (element-wise square)\\
+Initialize $\sigma^2 \gets \text{Var}(\by)/2$, $\sigma_g^2 \gets 0$, and $\bar{\bbeta}_l = 0$ for $l = 1,...,L.$\\
+\While{not converged} {
+    % E-step
+    $\mathbf{d} \gets \sigma_g^2\blambda + \sigma^2\mathbf{1}$\\
+    $\by^*_i \gets \tilde{\by}_i / \sqrt{d_i} \quad \forall i$ \\
+    $\bX^*_i \gets \tilde{\bX}_i / \sqrt{d_i} \quad \forall i$ \\
+    Run one SuSiE iteration on $(\by^*, \bX^*)$ with residual variance fixed to 1 to update $E_q\{\bbeta_l\}$ and $E_q\{\bbeta_l \circ \bbeta_l\} \ \forall l$ \\
+    
+    % M-step Prep
+    $\bar{\mathbf{B}}_{lj} \gets E_q\{\beta_j^{(l)}\}$ and $\mathbf{M}_{lj} \gets E_q\{(\beta_j^{(l)})^2\}$\\
+    $\tilde{\be} \gets \tilde{\by} - \tilde{\bX}\sum_l \bar{\bbeta}_l$ \quad (Residuals in rotated space)\\
+    $\tau_i \gets \sum_l \left[\sum_j S_{ij}M_{lj} - \left(\sum_j \tilde{X}_{ij}\bar{B}_{lj}\right)^2\right] \quad \forall i$ \quad (Prediction uncertainty, $O(npL)$)\\
+    
+    % M-step Optimization
+    $\delta \gets \arg\max_{\delta \ge 0} \left[ -\frac{n}{2}\log\left( \frac{1}{n} \sum_{i=1}^n \frac{\tilde{e}_i^2 + \tau_i}{1 + \delta\lambda_i} \right) - \frac{1}{2}\sum_{i=1}^n \log(1 + \delta\lambda_i) \right]$\\
+    $\sigma^2 \gets \frac{1}{n} \sum_{i=1}^n \frac{\tilde{e}_i^2 + \tau_i}{1 + \delta\lambda_i}$\\
+    $\sigma_g^2 \gets \delta \sigma^2$
+}
+\end{algorithm}
+
+\section{Simulation details}\label{sec:simulation_details}
+
+This section gives the complete generative and evaluation details for the three simulation studies in Sections \ref{sec:power_and_fdr}--\ref{sec:eigenvalue} of the main text.
+
+\subsection{Common fitting and evaluation protocol}
+
+All three studies compared ordinary SuSiE \cite{wang2020simple}, SuSiE-inf with its method-of-moments variance update \cite{cui2024improving}, SuSiE-ash \cite{mccreight2025susie}, and susieLMM. The structured transcriptional background simulation also included PC-SuSiE. Every fit used $L=20$ single-effect components. SuSiE-ash used the fixed slot prior \texttt{slot\_prior\_betabinom(1,1)}. The simulations used independent random-number seeds for 100 replicates and paired all methods on the same generated data. Within a replicate and simulation condition, the same design, causal effects, unit-scale structured random effect, and independent noise were used across values of $\sigma_g^2$; only the scale of the structured random effect changed. The unstructured residual variance was $\sigma^2=1$ throughout.
+
+All three benchmarks used \texttt{susieR} 0.16.6 and \texttt{susieLMM} 0.0.18. The maximum number of fitting iterations was 1000 for Figure \ref{fig:power_vs_fdr}, 500 for Figure \ref{fig:RNA_fingerprinting_simulation}, and 5000 for Figure \ref{fig:accumulate}. The difference in iteration count reflects instability of SuSiE-inf convergence, see the main text for description. In Figure \ref{fig:power_vs_fdr}, susieLMM used one inner SuSiE iteration per variance-component update, which is the package default.
+
+Performance was evaluated from 95\% credible sets. We defined
+\begin{align*}
+    \text{Power} &= \frac{\text{\# causal variables lying within a credible set}}{\text{\# of causal variables}}\\
+    \text{FDR} &= \frac{\text{\# credible sets that does not contain a causal variable}}{\max\{1, \text{\# of selected credible sets}\}}
+\end{align*}
+
+\subsection{Diverse row-dependency structures (Figure \ref{fig:power_vs_fdr})}
+
+We set $n=p=1000$ and partitioned the rows into $M=100$ independent blocks of size 10. The global row-covariance matrix was
+\begin{align*}
+    \bSigma=\operatorname{diag}(\bA_1,\bA_2,\ldots,\bA_{100}),
+\end{align*}
+where each $\bA_m\in\R^{10\times10}$ followed one of four structures:
+\begin{description}
+    \item[Identity.] $\bA_m=\bI$. In this setting, the two variance components of susieLMM are not identifiable separately. The software detects this case, fits ordinary SuSiE, and sets $\hat{\sigma}_g^2=0$ by convention.
+
+    \item[Block.] $A^m_{ii}=1$ and $A^m_{ij}=0.7$ for $i\ne j$, giving an exchangeable within-block correlation. Figure \ref{fig:susie_vs_susieLMM} is one replicate of this setting with $\sigma_g^2=4$.
+
+    \item[ER.] For every block, we first constructed a symmetric matrix $\bOmega^m$ with $\Omega^m_{ii}=1$ and
+    \begin{align*}
+        \Omega^m_{ij}=\Omega^m_{ji}=s_i s_j\omega_{ij}\phi_{ij},
+    \end{align*}
+    where the node signs $s_i$ were sampled independently and uniformly from $\{-1,1\}$, $\omega_{ij}\sim\operatorname{Uniform}(0.3,0.9)$, and $\phi_{ij}\sim\operatorname{Bernoulli}(0.9)$. Thus, an edge was present with probability 0.9, with magnitude $\omega_{ij}$. We made the matrix positive definite and rescaled it to have unit diagonal using
+    \begin{align*}
+        \bA_m=\operatorname{cov2cor}\left\{\bOmega^m+
+        \max\left(0,0.01-\lambda_{\min}(\bOmega^m)\right)\bI\right\}.
+    \end{align*}
+
+    \item[AR1.] We independently drew adjacent correlations $\rho_i\sim\operatorname{Beta}(3,1)$ for $i=1,\ldots,9$. For $i>j$, we set $A^m_{ij}=A^m_{ji}=\prod_{k=j}^{i-1}\rho_k$, with unit diagonal.
+\end{description}
+
+For each architecture, the design columns were drawn independently as $\bx_j\sim N(\bzero,\bSigma)$ and then centered and scaled. We sampled 10 causal predictors uniformly without replacement and drew their coefficients independently from $N(0,1)$, setting all other coefficients to zero. The response was
+\begin{align*}
+    \by=\bX\bbeta+\bz+\bepsilon,
+    \qquad
+    \bz\sim N(\bzero,\sigma_g^2\bSigma),
+    \qquad
+    \bepsilon\sim N(\bzero,\bI),
+\end{align*}
+for $\sigma_g^2\in\{0.1,1,4,10\}$. The true $\bSigma$ was supplied to susieLMM. The other methods received only $\bX$ and $\by$; SuSiE-inf therefore estimated its structured component from the design-induced row kernel.
+
+\subsection{Structured transcriptional background (Figure \ref{fig:RNA_fingerprinting_simulation})}
+
+We set $n=p=1000$ and divided the rows into 100 independent programs of size 10. Let
+\begin{align*}
+    \bB_\rho=(1-\rho)\bI_{10}+\rho\bone_{10}\bone_{10}^t.
+\end{align*}
+The first 50 blocks represented genetic-response programs and the remaining 50 represented generic chemical-nuisance programs. For each reference-profile column $j$, we independently drew $A_j\sim\operatorname{Bernoulli}(q)$, where $q\in\{0.05,0.10\}$. Before column standardization,
+\begin{align*}
+    \bx_j\mid A_j
+    \sim N\left\{\bzero,
+    \operatorname{blockdiag}\left(
+        \underbrace{\bB_{0.7},\ldots,\bB_{0.7}}_{50\text{ blocks}},
+        \underbrace{\bC_j,\ldots,\bC_j}_{50\text{ blocks}}
+    \right)\right\},
+\end{align*}
+where $\bC_j=\bB_{0.8}$ when $A_j=1$ and $\bC_j=\bI_{10}$ otherwise. The same $A_j$ determined whether column $j$ was nuisance-aligned in all 50 nuisance blocks, although each block had an independent Gaussian program score. Every realized design column was subsequently centered and scaled across its 1000 rows.
+
+The query-background covariance was
+\begin{align*}
+    \bSigma_y=\operatorname{blockdiag}\left(
+        \underbrace{\bI_{10},\ldots,\bI_{10}}_{50\text{ genetic-response blocks}},
+        \underbrace{\bB_{0.8},\ldots,\bB_{0.8}}_{50\text{ nuisance blocks}}
+    \right).
+\end{align*}
+We sampled 10 causal reference profiles uniformly from all $p=1000$ columns, independently of $A_j$. Their signs were sampled uniformly from $\{-1,1\}$ and their magnitudes were drawn from either $\operatorname{Uniform}(0.20,0.50)$ (weak effects) or $\operatorname{Uniform}(0.40,0.70)$ (moderate effects). We generated
+\begin{align*}
+    \by=\bX\bbeta+\bz+\bepsilon,
+    \qquad
+    \bz\sim N(\bzero,\sigma_g^2\bSigma_y),
+    \qquad
+    \bepsilon\sim N(\bzero,\bI),
+\end{align*}
+with $\sigma_g^2\in\{0.1,1,4,10\}$.
+
+For each replicate, we also generated 1000 independent control profiles from $N(\bzero,\bSigma_y)$ and estimated the query covariance with unit diagonal using \texttt{corpcor::cor.shrink}. This estimate, rather than the population $\bSigma_y$, was supplied to susieLMM. Because SuSiE-inf uses a structured covariance proportional to $\bX\bX^t$, it instead represents the average row covariance of the reference dictionary. We repeated each condition 100 times.
+
+For PC-SuSiE, we estimated the top 30 PCs from the same 1000 control profiles, centering each gene across controls without scaling its variance. Let $\bU_{30}$ contain the corresponding gene loadings. We fitted ordinary SuSiE to $(\bI-\bU_{30}\bU_{30}^t)\by$, leaving the reference dictionary $\bX$ unchanged. All methods therefore used the same simulated responses, and PC-SuSiE and susieLMM had access to the same controls.
+
+\subsection{Accumulation of weak correlations (Figure \ref{fig:accumulate})}
+
+We fixed $p=1000$, selected 10 causal predictors uniformly without replacement, and drew their nonzero effects independently from $N(0,1)$. We considered $n\in\{100,500,1000,5000,10000\}$ and partitioned the rows into ten blocks with relative sizes
+\begin{align*}
+    (0.40,0.30,0.10,0.10,0.05,0.01,0.01,0.01,0.01,0.01).
+\end{align*}
+Within every block, the row correlation was exchangeable:
+\begin{align*}
+    \bA_m=0.1\times\bone\bone^t+0.9\bI.
+\end{align*}
+The resulting block-diagonal matrix was denoted by $\bSigma$. Design columns were independently sampled from $N(\bzero,\bSigma)$ and then centered and scaled. Responses were generated as
+\begin{align*}
+    \by=\bX\bbeta+\bz+\bepsilon,
+    \qquad
+    \bz\sim N(\bzero,\sigma_g^2\bSigma),
+    \qquad
+    \bepsilon\sim N(\bzero,\bI),
+\end{align*}
+for $\sigma_g^2\in\{0.1,1,4,10\}$. Data generation used the true $\bSigma$. For fitting, we computed $\bS=\texttt{corpcor::cov.shrink(t(X))}$ and supplied $\hat{\bSigma}=\bS/\{\operatorname{tr}(\bS)/n\}$ to susieLMM. This estimate was computed once per replicate and sample size and reused across all four structured-variance levels.
+
+Ordinary SuSiE and SuSiE-ash converged for all 100 replicates. All 2000 estimated-covariance susieLMM fits produced outputs with converged inner fits; one reached the outer-iteration limit (replicate 80, $n=1000$, $\sigma_g^2=0.1$). We retained its final output and used all 100 replicates in the susieLMM summaries. SuSiE-inf failed to converge within 5000 iterations for at least one condition in 15 replicate seeds. All conditions from those seeds were omitted from the SuSiE-inf summaries, leaving 85 paired replicates for that method; the other three methods were summarized over all 100 replicates.
+
+\section{Covariance Estimation in cross-dataset perturb-seq analysis}\label{sec:sigma_estimation_in_gwps}
+
+To run susieLMM on cross-dataset perturb-seq applications, the inputs are
+\begin{itemize}
+    \item $\bX \in \R^{n \times p}$: a reference dictionary, where each row is a gene and each column is a perturbation fingerprint. In our real-data applications, $\bX$ is the Replogle genome-wide CRISPRi dictionary.
+    \item $\by \in \R^n$: a query response vector, where each entry is the response for the same gene in a separate perturbation, treatment, disease, or cell-state comparison.
+    \item $\bSigma \in \R^{n \times n}$: a gene-gene covariance matrix describing the structured background variation in $\by$.
+\end{itemize}
+
+The key point is that $\bSigma$ is a property of the response model. In
+\begin{align*}
+    \by = \bX\bbeta + \bz + \epsilon, \quad \bz \sim N(0, \sigma_g^2\bSigma), \quad \epsilon \sim N(0, \sigma^2\bI),
+\end{align*}
+the design matrix $\bX$ is treated as fixed. Thus, even if rows of $\bX$ have their own biological covariance structure, that covariance is not the target of $\bSigma$ unless $\bX$ and $\by$ were generated under the same row-level background process. In cross-dataset RNA fingerprinting, the recommended target is the gene-gene covariance structure in the query dataset that produced $\by$.
+
+\subsection{Recommended workflow}
+
+We recommend estimating $\bSigma$ from null or baseline observations in the query dataset. These may be NTCs (non-targeting control cells), vehicle-treated cells, untreated cells, or other observations that capture the experiment-specific background variation without the perturbation signal being tested.
+
+\subsubsection{Covariance estimation for raw/normalized gene expression values}\label{sec:supp_cov_estim_with_raw_data}
+
+Suppose the query dataset contains $m$ null observations for the $n$ genes used in the regression. Let $\mathbb{Y}_0 \in \R^{m \times n}$ be the corresponding expression matrix, where rows are control cells and columns are genes. A practical workflow is:
+\begin{enumerate}
+    \item Normalize the control expression matrix following the same pre-processing steps used to construct the response, such as log(CPM), scaled Pearson residuals, or another normalized expression scale.
+    \item Center each gene across the control observations, keeping the same gene-wise scale used for the response.
+    \item Estimate the gene-gene covariance across the null observations, i.e. compute the column-wise covariance matrix of the normalized control expression matrix. If $n$ is large relative to $m$, use a shrinkage-based covariance estimator, such as \texttt{corpcor::cov.shrink}, rather than the raw empirical covariance matrix \cite{ledoit2004well,schafer2005shrinkage}. Symmetrize and regularize the estimate as needed so that it is positive definite.
+    \item Divide the entire estimate $\hat{\bC}$ by its mean diagonal: $\hat{\bSigma}=\hat{\bC}/\{\operatorname{tr}(\hat{\bC})/n\}$. This makes the diagonal entries of $\hat{\bSigma}$ average to one while preserving their relative sizes. With this normalization, $\sigma_g^2$ is the average marginal variance of the structured background across genes. 
+\end{enumerate}
+
+\subsubsection{Covariance estimation for summary statistic responses}
+
+The response used in RNA Fingerprinting may be a summary statistic, such as a logFC, Z-score, or treatment-control contrast. To estimate $\bSigma$, one could in principle divide the control cells into pseudo-treatment and pseudo-control groups repeatedly, apply the complete differential-expression pipeline, and calculate the gene-gene covariance across the resulting null response vectors.
+
+In practice, this is hardly necessary. We recommend estimating $\bSigma$ directly from query-side control cells, following section \ref{sec:supp_cov_estim_with_raw_data}. Figure \ref{fig:Sigma_for_Zscores} compares the background dependence in normalized NTCs and null pseudo-DE responses on the Replogle genome-wide data \cite{replogle2022mapping}. Intuitively, constructing a null contrast does not remove correlated fluctuations between genes: if two genes tend to be high or low at the cell level, a random split of the control cells will tend to produce correlated effects for these genes too. The comparison supports this shared background structure, although the gene-wise variances can depend on how the response is constructed. Thus, the control preprocessing should reflect the transformations used to construct the query response.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figures/covariance_comparison_unshrunk.pdf}
+    \caption{\textbf{Cell-level data and null pseudo treatment-vs-control replicates share background dependence.} (A) Leading eigenvalues of the empirical correlation matrices estimated from cell-level Pearson residuals and 5,000 null pseudo-DE contrasts. (B) Comparison of off-diagonal correlations for 100,000 gene pairs. (C--D) Corresponding correlation heatmaps for 30 representative genes. }
+    \label{fig:Sigma_for_Zscores}
+\end{figure}
+
+\subsection{Why estimate covariance from query-side null observations?}
+
+In our model \eqref{eq:susie_LMM}, the response $\by$ is treated as random, with the design matrix $\bX$ assumed as fixed covariates. The random effect $\bz$ is introduced to absorb structured residual variation in the response. In other words, $\bSigma$ is meant to capture the random background variation present in $\by$. Estimating $\bSigma$ from the reference dictionaries $\bX$ would generally estimate the wrong object. However, it may be a reasonable approximation in some cases (e.g. when $\bX, \by$ were generated in the same cell line or experiment). 
+
+\subsection{Fallbacks when query controls are unavailable}
+
+When the query dataset does not contain explicit controls, a few approximations are possible. The default recommended approach is to estimate $\bSigma$ from an external dataset generated under similar cell type, modality, and pre-processing conditions. For example, if the query experiment was conducted on a specific cell line, one can try to find NTCs or DMSO controls for that specific cell line, assuming that the background covariance is comparable across the two experiments.
+
+If no external datasets can be used whatsoever, then one could always use $\hat{\bSigma} = \bX\bX^t$, or a shrinkage version of it, followed by mean-diagonal normalization. As shown in Section \ref{sec:relationship_with_susie_inf} in the main paper, the unshrunk choice corresponds to the SuSiE-inf model \cite{cui2024improving}. This choice effectively assumes the background covariance in the query $\by$ is proportional to the row second moment of the reference dictionary $\bX$, which may be a realistic assumption when both $\bX, \by$ are generated in the same experiment and cell line. However, in general estimating $\bSigma$ from $\bX$ is not the default recommendation for cross-dataset fingerprinting, because the pipeline was arguably designed for cross-experiment and cross-modality mapping.
+
+\subsection{Real-data examples in this paper}
+
+In section \ref{sec:results_jost} and \ref{sec:results_chemicals} of the main paper, the gene-gene covariance matrix $\bSigma$ was estimated exclusively from controls in the query dataset, not from the genome-wide Replogle reference dictionary \cite{replogle2022mapping}. For the CRISPRi titration analysis, we estimated $\bSigma$ from the non-targeting control cells in the Jost titration experiment \cite{jost2020titrating}. For the chemical perturbation analysis, we estimated $\bSigma$ from vehicle-treated control cells in the sci-Plex drug screen \cite{srivatsan2020massively}. Both estimates used \texttt{corpcor::cov.shrink} and were divided by their mean diagonal. The resulting estimates are visualized in Figure \ref{fig:gwps_gene_gene_cor} and Figure \ref{fig:chemical_gene_gene_cor}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/gwps_covariance.pdf}
+    \caption{The gene-gene covariance estimated on all 2110 NTC cells from the titration experiments \cite{jost2020titrating}, normalized to have mean diagonal one. We clamped the displayed values to $\pm 0.1$ and randomly sub-sampled 1500 genes to make visualization easier. Genes were ordered by hierarchical clustering.}
+    \label{fig:gwps_gene_gene_cor}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/chemical_covariance.pdf}
+    \caption{The gene-gene covariance estimated on vehicle-treated control cells from the sci-Plex multi-dose drug screen \cite{srivatsan2020massively}, normalized to have mean diagonal one. We clamped the displayed values to $\pm 0.02$ and randomly sub-sampled 1500 genes to make visualization easier. Genes were ordered by hierarchical clustering.}
+    \label{fig:chemical_gene_gene_cor}
+\end{figure}
+
+\section{Additional explanation for why weak sample correlations accumulate into strong confounding}\label{sec:supp_eigenvalue_explanation}
+
+In section \ref{sec:eigenvalue} of the main article, we illustrated a somewhat unintuitive phenomenon: increasing sample size can \textit{increase} confounding bias. In short, the reason is that the variance of the random effects is linearly proportional to the eigenvalues of the row-covariance matrix $\bSigma$, which often depends on sample size $n$.
+
+To understand why this is, and why this creates a problem, recall $\Var(\bz) = \sigma_g^2\bSigma = \sigma_g^2\bU\blambda\bU^t$ where $\blambda, \bU$ hold the eigenvalues/eigenvectors of $\bSigma$. If we apply a transformation $\bz = \bU\tilde{\bz}$ where $\Var(\tilde{\bz}) = \sigma_g^2\blambda$, then $\Var(\tilde{z}_i) = \sigma_g^2\lambda_i$. Thus, the variance of $\tilde{\bz}$ (and hence $\bz$) is directly proportional to the eigenvalues of its covariance matrix. Even if $\sigma_g^2$ is small, $\Var(\tilde{z}_i)$ can still be large if $\lambda_i$ is large. Because SuSiE expects $\Var(\by) = \sigma^2\bI$, when it encounters a direction where the noise is actually $\sigma^2 + \sigma_g^2\lambda_{max}$, it mistakenly explains that noise to whatever predictor $X_j$ happens to correlate with $\bu_1$, the eigenvector of $\bU$ that corresponds to $\lambda_{max}$. 
+
+Thus, if the eigenvalue of $\bSigma$ grows with sample size $n$, mis-specified independence models become increasingly anti-conservative. For the specific example featured in our main article,
+\begin{align*}
+    \bA_m = \rho \bone\bone^t + (1 - \rho) \bI, \quad \rho \in (0, 1).
+\end{align*}
+Note that the largest eigenvalue of a compound symmetric matrix is $1 + (n_m - 1)\rho$ (where $n_m$ is the sample size of $\bA_m$) and the block diagonal $\bSigma$ has the same eigenvalues as its blocks. So in this example, the largest eigenvalue of $\bSigma$ scales linearly with sample size. 
+
+In general, what matters is that the spectral norm of $\bSigma$ must be bounded as $n \rightarrow \infty$. If $\bSigma$ has eigenvalues that grow with sample size, which is common in biology, then a linear mixed model approach such as susieLMM should be preferred. 
+
+\section{Additional details for the Jost CRISPRi titration analysis}\label{sec:jost_pip_tests}
+
+The Jost CRISPRi titration data \cite{jost2020titrating} contained 19,587 cells and were obtained from the Gene Expression Omnibus (GSE132080). The released Replogle dictionary contained 8136 genes and 4098 fingerprints, where 7559 of these genes were shared with the normalized query data. For the negative-control comparison in Section \ref{sec:results_jost}, we fitted ordinary SuSiE, susieLMM, and PC-SuSiE to all 2110 NTC cells with $L=20$. We divided these cells into five folds of 422 NTCs, estimating the susieLMM covariance matrix and the PC-SuSiE loadings from the other 1688 NTCs for each fold. Normalization and the reference dictionary were held fixed.
+
+For PC-SuSiE, we centered each gene across the training NTCs without scaling its variance and removed the top 30 PCs from each query response. Note the reference dictionary was not PC-projected, and no additional gene-wise control-mean subtraction was applied to the normalized responses. All methods used \texttt{standardize=FALSE}. The fits used \texttt{susieR} 0.16.6 and \texttt{susieLMM} 0.0.18.
+
+We matched cell and fingerprint identities across methods and compared the maximum PIP for each cell. Figure \ref{fig:gwps}A shows Gaussian kernel density estimates based on all 2110 maxima per method, with bandwidth 0.02 and reflection at zero and one. Mean maximum PIP was 0.311 for SuSiE, 0.210 for susieLMM, and 0.226 for PC-SuSiE. The numbers of NTCs with at least one credible set were 236 (11.2\%), 129 (6.1\%), and 150 (7.1\%), respectively. These comparisons are descriptive.
+
+For the positive-cell comparison, we used the 14,025 cells whose perturbed gene was present in the reference dictionary. The covariance matrix and PC loadings were estimated from all 2110 NTCs. For each cell, we ranked reference fingerprints by PIP and recorded whether the perturbed gene appeared among the top $K$ candidates. Figure \ref{fig:gwps}B averages this indicator across cells for $K=1,\ldots,200$.
+
+\section{Additional chemical perturbation results}\label{sec:supp_chemical_results}
+
+\subsection{Drug-pair precision and recall}
+
+We applied SCTransform normalization to the complete public sci-Plex object before restricting the analysis to the 7720 genes shared with the reference dictionary. The control mean, PCs, and covariance matrix were estimated from vehicle-treated cells only. Ordinary SuSiE and susieLMM used the same unscaled genetic dictionary and the same pseudobulk responses after subtracting the DMSO-control mean. For condition $c$ with $n_c$ cells, this response was
+\begin{align*}
+    \by_c = \sum_{i\in c}\mathbf{r}_i - n_c\bar{\mathbf{r}}_{\mathrm{DMSO}},
+\end{align*}
+where $\mathbf{r}_i$ is the SCTransform scaled Pearson residual profile of cell $i$. PC-SuSiE used the response $(\bI-\bU\bU^t)\by_c$, where the columns of $\bU$ are the top 30 gene loadings from PCA of the DMSO controls, centered across cells without further gene-wise scaling. The reference dictionary was not PC-projected. All three regression methods used $L=20$, \texttt{standardize=FALSE}, and \texttt{susieR} 0.16.6; susieLMM used version 0.0.18.
+
+For RNA Fingerprinting, we retained the released pipeline's default control-mean and PC correction, screening to 100 candidate fingerprints, regression with $L=10$, reference-uncertainty propagation, credible-set filtering, and joint fingerprints. The comparison therefore includes both differences in the regression model and the additional steps used by the full pipeline.
+
+For each method, let $G_a$ be the union of genes in compound $a$'s returned credible sets across the four doses. We predicted a relationship between distinct compounds $a$ and $b$ when $G_a\cap G_b\ne\varnothing$, meaning that they shared at least one inferred fingerprint gene. This prediction rule uses only the fitted credible sets and does not use drug-target annotations. A compound with no returned fingerprints has $G_a=\varnothing$ and contributes no predicted relationships.
+
+We used the drug-target annotations as a separate reference for evaluation. Let $T_a$ be compound $a$'s set of target annotations, obtained by splitting comma-separated annotations and ignoring case. A pair was annotation-positive when $T_a\cap T_b\ne\varnothing$. The evaluation included all 17,578 unordered pairs of distinct compounds, 979 of which were annotation-positive. Precision was the fraction of predicted relationships that were annotation-positive, and recall was the fraction of the 979 annotation-positive pairs that were predicted. 
+
+susieLMM predicted 273 drug pairs, 152 of which were annotation-positive, giving precision 55.7\% and recall 15.5\%. RNA Fingerprinting predicted 360 pairs, 166 of which were annotation-positive, giving precision 46.1\% and recall 17.0\%. Thus, the increase in precision was accompanied by a relatively small decrease in recall. The predicted sets of drug pairs were not necessarily nested, and the annotations do not establish whether every individual prediction is biologically correct.
+
+\subsection{Previously highlighted drug--fingerprint associations}
+
+We also examined five drug--fingerprint associations highlighted in the RNA Fingerprinting analysis \cite{grabski2025mapping}: Dasatinib, Bosutinib, and Nilotinib with \textit{BCR}; Flavopiridol with \textit{CDK9}; and GSK-LSD1 with \textit{KDM1A}. We used the same SuSiE and susieLMM fits as in the primary comparison (Figure \ref{fig:chemical_5drugs}).
+
+For Flavopiridol, both methods assigned \textit{CDK9} PIPs near one at 10 and 100 nM, but below 0.003 at the higher doses. For Nilotinib, \textit{BCR} PIP was near one under both methods at 1000 nM, but susieLMM assigned lower PIPs at 100 and 10,000 nM (0.061 and 0.003, respectively). Some other associations differed between methods: the \textit{BCR} PIPs for Dasatinib at 10,000 nM were 0.987 for SuSiE and 0.052 for susieLMM, and those for Bosutinib at 10 nM were 0.969 and 0.008. For GSK-LSD1, \textit{KDM1A} PIP remained below 0.10 at every dose under both methods.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/chemical_5drugs.pdf}
+    \caption{\textbf{Dose-dependent support for five previously highlighted drug--fingerprint associations.} PIPs from ordinary SuSiE and susieLMM are shown for selected reference fingerprints across four concentrations (10, 100, 1000, and 10,000 nM) in K562 cells. Both methods use the DMSO-mean-centered responses from the primary comparison. These associations need not identify the drugs' direct molecular targets.}
+    \label{fig:chemical_5drugs}
+\end{figure}
+
+% The obsolete Jost pipeline comparison was removed: training NTCs excluded
+% from FingerprintCells classification cannot establish a zero NTC assignment
+% rate.
+
+\bibliographystyle{unsrt} 
+\bibliography{references}
+
+\end{document}

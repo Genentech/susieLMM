@@ -1,0 +1,12 @@
+module,label,color
+M177,"Ribosomal /
+translation",#417b9f
+M173,Glycolysis-rich,#c69232
+M27,"Globin-associated
+(mixed)",#8c639f
+M20,"Chaperone-rich
+(mixed)",#3d9180
+S_reference,"Cell cycle:
+S phase",#c67742
+G2M_reference,"Cell cycle:
+G2/M",#7160a5

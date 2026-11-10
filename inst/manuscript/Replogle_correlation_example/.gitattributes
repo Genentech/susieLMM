@@ -1,0 +1,4 @@
+# Preserve checksum-sensitive frozen inputs byte for byte.
+figure48/inputs/* -text
+supplement48/inputs/* -text
+*.csv whitespace=cr-at-eol

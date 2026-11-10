@@ -1,0 +1,14 @@
+# Allow this self-contained bundle through the manuscript's allowlist.
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/reproduce.sh
+!/render_job.sh
+!/SOURCE_PROVENANCE.json
+!/VERIFICATION.json
+!/SUPPLEMENT_CAPTION.md
+!/holdout_audit.json
+!/figure48/**
+!/supplement48/**
+/outputs/
+/logs/

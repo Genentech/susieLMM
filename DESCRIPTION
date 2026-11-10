@@ -1,0 +1,16 @@
+Package: susieLMM
+Title: Fitting SuSiE sparse linear regression on non-iid samples
+Version: 0.0.18
+Authors@R: 
+    person("Benajmin", "Chu", , "chu.benjamin@gene.com", role = c("aut", "cre"))
+Description: Fits SuSiE sparse linear regression models for non-iid samples.
+License: MIT + file LICENSE.txt
+Imports:
+    susieR
+Suggests:
+    MASS,
+    testthat,
+    stats
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3

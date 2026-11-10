@@ -1,0 +1,21 @@
+#!/usr/bin/env Rscript
+stopifnot(nzchar(Sys.getenv("SLURM_JOB_ID")))
+root<-commandArgs(TRUE)[1]
+source("/cv/home/chub9/R/dev/susielmm/inst/manuscript/real_data_examples/figure6_revision/helpers.R")
+ids<-c(1,70,139,208,277,346,415,484,553,622,691,752)
+records<-lapply(ids,function(i)readRDS(file.path(root,"pilot",sprintf("fit_%04d.rds",i))))
+summary<-do.call(rbind,lapply(records,function(x){
+  a<-x$models$lmm_raw;b<-x$models$lmm_raw_scaled
+  data.frame(task=x$task,response=x$response,
+    raw_susie_reproduced=x$validation[1],raw_lmm_reproduced=x$validation[2],
+    all_final_fits_converged=all(vapply(x$models,function(m)m$converged,TRUE)),
+    lmm_scaling_cs_identical=format_cs(a$cs)==format_cs(b$cs),
+    lmm_scaling_max_pip_change=max(abs(a$pip-b$pip)),
+    lmm_scaling_mean_pip_change=mean(abs(a$pip-b$pip)),
+    max_prior_variance=max(vapply(x$models,function(m)max(m$prior_variance),0)))
+}))
+write.csv(summary,file.path(root,"pilot_summary.csv"),row.names=FALSE)
+print(summary,row.names=FALSE)
+stopifnot(all(summary$raw_susie_reproduced),all(summary$raw_lmm_reproduced),
+          all(summary$all_final_fits_converged))
+writeLines("passed",file.path(root,"pilot.ok"))

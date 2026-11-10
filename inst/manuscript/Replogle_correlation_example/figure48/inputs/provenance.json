@@ -1,0 +1,24 @@
+{
+  "dataset": "DS000019892",
+  "assay": "K562_gwps",
+  "discovery_cells": 31886,
+  "validation_cells": 31664,
+  "validation_runs": 134,
+  "validation_batches": 2,
+  "original_render_job": 23788457,
+  "matrix": "Held-out Pearson correlations of separately fitted Gamma-Poisson residuals; library-size offset, batch and plate covariates, then within batch/run centering. No cell-cycle regression in this matrix.",
+  "selection": "Four discovery-frozen eight-gene module cores followed by original eight-gene S-phase and G2/M cores; original ordering retained.",
+  "source_sha256": {
+    "data/module_search/core_correlations.rds": "3b86db43abdca4eddeced59ba9802f5cf927e4368a7fef7ff6bd317e9df55d8e",
+    "data/signed_modules/plot_inputs.rds": "b989cede42c441ae29e681991ff53ca51e78aac6fa3bb58dbf1127d478e2a6ed",
+    "scripts/prepare_ntcs.R": "3d1219a7e96594246f0aa0e09aa4ef2e5a9e2d65b854623fae9ef05768623e00",
+    "scripts/common.R": "4ac23f9be9722a2d2df242af177d723068087caacb8282c2f7b58eb9b60e7095",
+    "config/candidate_programs.tsv": "0cabee08330c7aa7d22cee20dde8b7215d3e8d26f1202c024c4dd3d2e558057e",
+    "interpretable_gene_gene_correlations/analyze.R": "7b5ba9ba91197576c3aa6fefa5fe3416372b2e6d7e030d2dc8fa42c6463d88e0",
+    "interpretable_gene_gene_correlations/outputs/frozen_gene_set.csv": "881ccf02c9f56fc9c5f34e133d27aa4a9be086f72e192a518879b475c403b34e",
+    "interpretable_gene_gene_correlations/module_search/analyze.R": "391a37b0898f057177c2dcdc03e140646b6c47854381b151829799d7f310b588",
+    "interpretable_gene_gene_correlations/signed_modules/analyze.R": "29a84da42b91e01f4dd839db9cd12a0b39230170299fc4d811f9ece2869d18ec",
+    "interpretable_gene_gene_correlations/module_search/combined_module_heatmap.R": "513bbbdbe36efffae9ff04adb52c87ee2602deb49d52a5e517d609da78ce536f"
+  },
+  "figure_reproduction": "Frozen aggregate inputs only; no raw-data service, cached RDS, model fitting, random selection or repository-wide dependencies needed."
+}

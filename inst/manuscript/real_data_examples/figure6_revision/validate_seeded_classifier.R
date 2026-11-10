@@ -1,0 +1,10 @@
+stopifnot(nzchar(Sys.getenv("SLURM_JOB_ID")))
+suppressPackageStartupMessages(library(RNAFingerprinting))
+source("/cv/home/chub9/R/dev/susielmm/inst/manuscript/real_data_examples/figure6_revision/seeded_classifier.R")
+fn<-seeded_classifier()
+stopifnot(identical(body(fn),body(RNAFingerprinting:::classify)))
+parallel_map<-environment(fn)$pbmclapply
+a<-parallel_map(1:4,function(x)rnorm(10),mc.cores=1)
+b<-parallel_map(1:4,function(x)rnorm(10),mc.cores=2)
+stopifnot(identical(a,b),!identical(a[[1]],a[[2]]))
+cat("Classifier body unchanged; per-query RNG identical with one or two workers\n")

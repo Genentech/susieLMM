@@ -1,0 +1,2 @@
+susieR 0.16.6
+corpcor 1.6.10

@@ -1,0 +1,19 @@
+"scope","test","p_value","holm_p"
+"pooled","Wilcoxon: maximum",1.22719822062559e-92,2.45439644125119e-92
+"pooled","Wilcoxon: total",9.04271143418401e-97,2.7128134302552e-96
+"fold_1","Wilcoxon: maximum",2.67263558958359e-16,1.92760587256311e-15
+"fold_1","Wilcoxon: total",4.16988894559744e-22,5.00386673471693e-21
+"fold_2","Wilcoxon: maximum",7.94003696993068e-22,8.73404066692375e-21
+"fold_2","Wilcoxon: total",1.83968770012456e-24,2.75953155018684e-23
+"fold_3","Wilcoxon: maximum",2.60445234028655e-21,2.60445234028655e-20
+"fold_3","Wilcoxon: total",9.36196851343443e-16,5.61718110806066e-15
+"fold_4","Wilcoxon: maximum",7.83288109759681e-24,1.09660335366355e-22
+"fold_4","Wilcoxon: total",2.87183939487594e-19,2.58465545538835e-18
+"fold_5","Wilcoxon: maximum",2.40950734070389e-16,1.92760587256311e-15
+"fold_5","Wilcoxon: total",9.73365366156362e-23,1.26537497600327e-21
+"pooled","Paired-cell CDF permutation",1e-04,1e-04
+"fold_1","Paired-cell CDF permutation",1e-04,5e-04
+"fold_2","Paired-cell CDF permutation",1e-04,5e-04
+"fold_3","Paired-cell CDF permutation",1e-04,5e-04
+"fold_4","Paired-cell CDF permutation",4e-04,5e-04
+"fold_5","Paired-cell CDF permutation",1e-04,5e-04

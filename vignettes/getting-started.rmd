@@ -1,0 +1,155 @@
+---
+title: "Getting started with susieLMM"
+output:
+  html_document:
+    toc: true
+    self_contained: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 4)
+```
+
+This notebook introduces the basic `susieLMM()` workflow using the simulated
+example from the README, following the Block setting in Section 3.1 of the paper.
+
+## Inputs
+
+`susieLMM(X, y, Sigma)` fits a sparse regression with correlated residuals:
+
+- `X`: an n-by-p numeric matrix.
+- `y`: a response vector of length n, with one entry per row of `X`.
+- `Sigma`: a dense n-by-n positive semidefinite matrix describing structured
+  variation across observations. Its rows and columns must follow the same
+  observation order as `X` and `y`.
+
+Scaling `Sigma` to have mean diagonal one makes those scales easier to interpret. In real data applications, `Sigma` must be supplied or estimated separately, see our manuscript for recommended workflows. Here Sigma is available because we simulate the data.
+
+## Simulate correlated observations
+
+```{r simulate}
+library(susieLMM)
+library(susieR)
+library(MASS)
+
+set.seed(42)
+n <- 1000
+p <- 1000
+k <- 10
+block_size <- 10
+rho <- 0.7
+sigma_g2 <- 4
+sigma2 <- 1
+
+block <- rep(seq_len(n / block_size), each = block_size)
+Sigma <- outer(block, block, "==") * rho
+diag(Sigma) <- 1
+
+# Each column is an independent N(0, Sigma) draw before standardization.
+X <- t(mvrnorm(p, mu = rep(0, n), Sigma = Sigma))
+X <- scale(X)
+
+causal <- sample(seq_len(p), k)
+beta <- numeric(p)
+beta[causal] <- rnorm(k)
+g <- as.numeric(mvrnorm(1, mu = rep(0, n), Sigma = sigma_g2 * Sigma))
+y <- as.numeric(X %*% beta + g + rnorm(n, sd = sqrt(sigma2)))
+```
+
+This is one replicate of the Block setting in Section 3.1 of the paper:
+100 independent blocks of size 10, with within-block correlation 0.7.
+Each design column is drawn independently from $N(0, \Sigma)$, then centered
+and scaled. Ten randomly selected predictors have coefficients drawn from
+$N(0,1)$. Independently of the design, the response background is
+$g \sim N(0, 4\Sigma)$ plus independent $N(0,1)$ noise, so
+$y = X\beta + g + \epsilon$.
+
+The true covariance is supplied to `susieLMM` in this example. The structured
+component accounts for 80% of the marginal residual variance.
+
+## Fit the model
+
+`L` is the maximum number of single-effect components. We use 20 to allow
+more components than the ten planted signals.
+
+```{r fit}
+fit <- susieLMM(X, y, Sigma, L = 20, verbose = FALSE)
+summary(fit)
+```
+
+The summary reports estimated variance components and credible sets. A
+credible set groups predictors that could explain an effect; its members are
+alternatives, rather than a list of independently established effects.
+
+## Inspect variable selection
+
+The inner SuSiE fit is stored in `fit$model`. Its posterior inclusion
+probabilities (PIPs) summarize support for each predictor.
+
+```{r pips}
+pip <- fit$model$pip
+top <- head(order(pip, decreasing = TRUE), 15)
+data.frame(variable = top, pip = pip[top], simulated_causal = beta[top] != 0)
+
+susie_plot(fit$model, y = "PIP", b = beta, main = "susieLMM")
+```
+
+Red points indicate the simulated causal predictors. For comparison, fit
+ordinary SuSiE to the same data:
+
+```{r ordinary-susie}
+fit_susie <- susie(X, y, L = 20)
+susie_plot(fit_susie, y = "PIP", b = beta, main = "Ordinary SuSiE")
+```
+
+Because the truth is known here, we can count credible sets containing no
+causal predictor and causal predictors absent from all credible sets. These
+are credible-set summaries, not counts based on a PIP cutoff. Results can
+vary with package versions and fitting settings.
+
+```{r credible-set-summary}
+cs_summary <- function(model, causal) {
+  cs <- model$sets$cs
+  covered <- unique(unlist(cs, use.names = FALSE))
+  data.frame(
+    credible_sets = length(cs),
+    false_sets = sum(vapply(cs, function(s) !any(s %in% causal), logical(1))),
+    missed_causal = sum(!causal %in% covered)
+  )
+}
+rbind(
+  susieLMM = cs_summary(fit$model, causal),
+  SuSiE = cs_summary(fit_susie, causal)
+)
+```
+
+## Coefficients and predictions
+
+`coef()` returns the intercept followed by the sparse regression coefficients.
+Use `type = "fixed"` to predict the regression contribution from `X`.
+
+```{r predictions}
+head(coef(fit))
+fixed <- predict(fit, X = X, type = "fixed")
+head(fixed)
+```
+
+For the observed responses, `type = "response"` also estimates the structured
+random effect. It requires `y` and the corresponding `Sigma`. These fitted
+values use the observed responses and are not an out-of-sample prediction
+assessment.
+
+```{r fitted-values}
+fitted <- predict(fit, X = X, y = y, Sigma = Sigma, type = "response")
+plot(y, fitted, xlab = "Observed response", ylab = "Fitted response")
+abline(0, 1, col = "steelblue", lty = 2)
+```
+
+For a tutorial on explaining individual selections, see
+[`attribute.rmd`](attribute.rmd).
+
+## Session information
+
+```{r session-info}
+sessionInfo()
+```

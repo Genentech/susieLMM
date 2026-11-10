@@ -1,0 +1,32 @@
+{
+  "run_counts": {
+    "discovery": 135,
+    "validation": 134
+  },
+  "cell_counts": {
+    "discovery": 31886,
+    "validation": 31664
+  },
+  "split_counts_within_plate": {
+    "KD8_p1": {
+      "discovery": 45,
+      "validation": 45
+    },
+    "KD8_p2": {
+      "validation": 44,
+      "discovery": 45
+    },
+    "KD8_p3": {
+      "validation": 45,
+      "discovery": 45
+    }
+  },
+  "panel_B_run_set_exactly_matches_validation_split": true,
+  "split_seed": 20261022,
+  "source_sha256": {
+    "outputs/run_split.csv": "e1e8b4bb6823029d66ce596a62ee9a9bc6b5399819c00ba1f38b4a8c5c321156",
+    "outputs/cell_counts_by_run.csv": "2721a8ba6a46b630061300794d11186611ed482ba2898e73bd757c1dac887cb3",
+    "scripts/prepare_ntcs.R": "3d1219a7e96594246f0aa0e09aa4ef2e5a9e2d65b854623fae9ef05768623e00",
+    "scripts/common.R": "4ac23f9be9722a2d2df242af177d723068087caacb8282c2f7b58eb9b60e7095"
+  }
+}

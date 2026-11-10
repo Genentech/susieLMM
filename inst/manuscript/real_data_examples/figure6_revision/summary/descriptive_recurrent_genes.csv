@@ -1,0 +1,33 @@
+"method","model","gene","n_conditions","n_compounds","n_pathway_labels"
+"susie_mean","SuSiE","TRA2B",65,45,15
+"susie_mean","SuSiE","POLRMT",41,30,12
+"susie_mean","SuSiE","TSEN2",38,29,13
+"susie_mean","SuSiE","ATRIP",20,18,10
+"susie_mean","SuSiE","MRPS14",12,12,6
+"susie_mean","SuSiE","BAP1",56,18,3
+"susie_mean","SuSiE","SUDS3",33,14,3
+"susie_mean","SuSiE","BCR",20,11,4
+"lmm_mean","susieLMM","TRA2B",12,9,7
+"lmm_mean","susieLMM","POLRMT",15,12,8
+"lmm_mean","susieLMM","TSEN2",6,6,4
+"lmm_mean","susieLMM","ATRIP",0,0,0
+"lmm_mean","susieLMM","MRPS14",2,2,2
+"lmm_mean","susieLMM","BAP1",56,18,3
+"lmm_mean","susieLMM","SUDS3",30,12,3
+"lmm_mean","susieLMM","BCR",15,9,4
+"susie_pc","PC-SuSiE","TRA2B",0,0,0
+"susie_pc","PC-SuSiE","POLRMT",0,0,0
+"susie_pc","PC-SuSiE","TSEN2",0,0,0
+"susie_pc","PC-SuSiE","ATRIP",0,0,0
+"susie_pc","PC-SuSiE","MRPS14",0,0,0
+"susie_pc","PC-SuSiE","BAP1",54,17,3
+"susie_pc","PC-SuSiE","SUDS3",29,12,3
+"susie_pc","PC-SuSiE","BCR",8,4,2
+"RNA Fingerprinting (official)","RNA Fingerprinting","TRA2B",1,1,1
+"RNA Fingerprinting (official)","RNA Fingerprinting","POLRMT",0,0,0
+"RNA Fingerprinting (official)","RNA Fingerprinting","TSEN2",1,1,1
+"RNA Fingerprinting (official)","RNA Fingerprinting","ATRIP",0,0,0
+"RNA Fingerprinting (official)","RNA Fingerprinting","MRPS14",0,0,0
+"RNA Fingerprinting (official)","RNA Fingerprinting","BAP1",51,17,3
+"RNA Fingerprinting (official)","RNA Fingerprinting","SUDS3",12,7,3
+"RNA Fingerprinting (official)","RNA Fingerprinting","BCR",7,4,2

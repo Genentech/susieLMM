@@ -1,0 +1,23 @@
+{
+  "validation": "Both jobs executed using only the copied manuscript bundle. PNGs and numerical outputs matched the accepted analysis figures exactly. Copied PDFs retain original bytes; newly rendered PDFs may have different creation metadata.",
+  "results": {
+    "figure48": {
+      "job": "23791383",
+      "state": "COMPLETED",
+      "account": "aibt",
+      "png_byte_identical_to_accepted_figure": true,
+      "numeric_outputs_byte_identical": true,
+      "input_checksums_verified": true,
+      "png_sha256": "2a255ca81ee907db613f53eec50d58676af55a1c87bc6e6438f852ba98a31677"
+    },
+    "supplement48": {
+      "job": "23791384",
+      "state": "COMPLETED",
+      "account": "aibt",
+      "png_byte_identical_to_accepted_figure": true,
+      "numeric_outputs_byte_identical": true,
+      "input_checksums_verified": true,
+      "png_sha256": "1287fa00d2d616fad0e00d8893a1dbcc641076dbe0a4fb797707d1059c4b17cf"
+    }
+  }
+}

@@ -1,0 +1,379 @@
+---
+title: "Row selection in susieLMM"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    self_contained: true
+    clean: true
+date: '`r format(Sys.Date(), "%B %d, %Y")`'
+author: Benjamin Chu
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  cache = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  cache.lazy = FALSE
+)
+```
+
+## Simulate data
+
+We simulate 2 causal signals which act on different rows:
+
+* `X1` contributes only for rows 1--10.
+* `X201` contributes only for rows 501--1000.
+
+The first signal is intentionally strong and localized, the second more spread 
+out. Our goal is
+
+1. Can susieLMM find the 2 signals?
+2. Can susieLMM attribute the first signal to rows 1--10, while the second signal
+to rows 501--1000?
+
+```{r simulate-data}
+library(susieLMM)
+library(susieR)
+library(MASS)
+
+set.seed(20260616)
+
+n <- 1000
+p <- 1000
+
+active_10 <- seq_len(10)
+second_half <- (n / 2 + 1):n
+group_ind <- c(rep(0, n / 2), rep(1, n / 2))
+
+Sigma <- outer(group_ind, group_ind, "==") * 0.9
+diag(Sigma) <- 1
+
+X <- matrix(rnorm(n * p), n, p) + group_ind * 0.5
+X[active_10, 1] <- X[active_10, 1] + 12
+X <- scale(X)
+colnames(X) <- paste0("X", seq_len(p))
+rownames(X) <- paste0("gene_", seq_len(n))
+
+# Keep the stress test clean: the 10 genes that drive X1 should not also
+# accidentally support the broad X201 signal through random X201 values.
+X[active_10, "X201"] <- 0
+
+beta <- rep(0, p)
+names(beta) <- colnames(X)
+beta[c("X1", "X201")] <- c(12, -12)
+
+local_signal <- numeric(n)
+local_signal[active_10] <- beta["X1"] * X[active_10, "X1"]
+local_signal[second_half] <- beta["X201"] * X[second_half, "X201"]
+
+z <- mvrnorm(n = 1, mu = rep(0, n), Sigma = 8 * Sigma)
+y <- as.numeric(local_signal + z + rnorm(n, sd = 1))
+
+truth <- data.frame(
+  variable = c("X1", "X201"),
+  active_rows = c("1-10", "501-1000"),
+  beta = beta[c("X1", "X201")],
+  row.names = NULL
+)
+truth
+```
+
+## Run susieLMM
+
+Lets check whether susieLMM selects the two columns that generated the signal.
+
+```{r fit-susielmm}
+fit_lmm <- susieLMM(
+  X,
+  y,
+  Sigma,
+  L = 10,
+  max_outer_iter = 50,
+  final_max_iter = 100,
+  verbose = FALSE
+)
+
+summary(fit_lmm)
+```
+
+Let's visualize the PIPs.
+
+```{r plot-susielmm, fig.width=8, fig.height=4}
+susie_plot(
+  fit_lmm$model,
+  y = "PIP",
+  b = beta,
+  main = "susieLMM: row-local effects at X1 and X201"
+)
+```
+
+Clearly, we can find the two causal variables.
+
+## Attribute credible sets
+
+`susieLMM()` found two credible sets. Now we ask a narrower question: for each
+credible set, which genes contributed most to that selection?
+
+```{r run-attribute}
+attr_lmm <- attribute(
+  fit_lmm,
+  X = X,
+  y = y,
+  Sigma = Sigma,
+  posterior_average = FALSE
+)
+```
+
+This is the same question asked by Jake, who provided me some [code here](https://code.roche.com/cs-coe-perturbseq-analysis/analysis/gene-set-match/-/blob/main/R/GeneAttribution.R?ref_type=heads). Our idea started with his function but we modify it so that we obtain a set of rows/genes *per effect*. 
+
+### Visualize row-level support
+
+`plot()` summarizes row-level attribution support with one panel per credible set. If a credible set contains multiple variables, their row-level
+contributions are averaged using their posterior weights. 
+
+```{r plot-attribute, fig.width=8, fig.height=4}
+plot(attr_lmm)
+```
+
+Observe that:
+
+1. The first credible set concentrates almost all of its support in the first 10 rows, as simulated. 
+2. The second credible set is much more diffuse and mostly supported by rows 501--1000.
+
+### Credible set summaries
+
+We can also obtain a text-based summary for which genes contributed the most to each
+selection.
+
+```{r summarize-attribute}
+summary(attr_lmm, top = 5)
+```
+
+These numbers give us a sense of how much each row is able to explain. For example, gene_2 in credible set 1 explains about 9.69% of signal for credible set 1, and the top 5 genes explain about 44.7% of total signal in that credible set. 
+
+## Stress test: credible sets with duplicated columns
+
+Now we increase size of credibel sets:
+
+* `X1` is causal for rows 1--10, and `X11` and `X21` are noisy copies of
+  `X1`.
+* `X201` is causal for rows 501--1000, and `X301`, `X401`, `X501`, `X601`,
+  `X701`, `X801`, and `X901` are noisy copies of `X201`.
+
+Thus, susieLMM should form two credible sets: one with 3 variables and one with
+8 variables.
+
+```{r simulate-duplicated-columns}
+set.seed(20260628)
+
+X_dup <- matrix(rnorm(n * p), n, p) + group_ind * 0.5
+X_dup[active_10, 1] <- X_dup[active_10, 1] + 12
+X_dup <- scale(X_dup)
+colnames(X_dup) <- paste0("X", seq_len(p))
+rownames(X_dup) <- paste0("gene_", seq_len(n))
+
+X_dup[active_10, "X201"] <- 0
+
+first_cs <- c("X1", "X11", "X21")
+second_cs <- paste0("X", c(201, 301, 401, 501, 601, 701, 801, 901))
+
+copy_with_noise <- function(x, sd = 0.05) {
+  as.numeric(scale(x + rnorm(length(x), sd = sd)))
+}
+
+for (j in first_cs[-1]) {
+  X_dup[, j] <- copy_with_noise(X_dup[, first_cs[1]], sd = 0.05)
+}
+for (j in second_cs[-1]) {
+  X_dup[, j] <- copy_with_noise(X_dup[, second_cs[1]], sd = 0.05)
+}
+
+beta_dup <- rep(0, p)
+names(beta_dup) <- colnames(X_dup)
+beta_dup[c("X1", "X201")] <- c(12, -12)
+
+local_signal_dup <- numeric(n)
+local_signal_dup[active_10] <- beta_dup["X1"] * X_dup[active_10, "X1"]
+local_signal_dup[second_half] <- beta_dup["X201"] * X_dup[second_half, "X201"]
+
+z_dup <- mvrnorm(n = 1, mu = rep(0, n), Sigma = 8 * Sigma)
+y_dup <- as.numeric(local_signal_dup + z_dup + rnorm(n, sd = 1))
+```
+
+Fit susieLMM and check the credible sets.
+
+```{r fit-duplicated-columns}
+fit_dup <- susieLMM(
+  X_dup,
+  y_dup,
+  Sigma,
+  L = 10,
+  max_outer_iter = 50,
+  final_max_iter = 200,
+  verbose = FALSE
+)
+```
+
+Now run attribution:
+
+```{r attribute-duplicated-columns}
+attr_dup <- attribute(
+  fit_dup,
+  X = X_dup,
+  y = y_dup,
+  Sigma = Sigma,
+  posterior_average = FALSE
+)
+```
+
+Then visualize:
+
+```{r plot-duplicated-columns, fig.height=8}
+plot(
+  attr_dup,
+  main = "Credible-set support with duplicated columns"
+)
+```
+
+The default plot still returns one figure with one panel
+per credible set, even though the credible sets contain multiple variables.
+
+To look within credible sets, we can use the `view = "variables"`:
+
+```{r plot-duplicated-columns-variable-view, fig.height=8}
+plot(
+  attr_dup,
+  view = "variables",
+  show_support_summary = FALSE,
+  main = "Variable-level support within duplicated credible sets"
+)
+```
+
+Here, all variables within the same credible set looks like they have very similar row-level attribution. 
+
+## Real data example
+
+Lets see this idea in action on a real data. We try it on one regression from
+the chemical perturbation screen in section 3.5 of the main paper, where 
+susieLMM maps drug-treated sci-Plex expression profiles against the Replogle
+genome-wide CRISPRi dictionary. 
+
+We pick **Dasatinib at 10 nM** for illustration. It is an interesting case since:
+
+1. It is one of the five flagship compounds, and susieLMM maps it to **BCR** with PIP
+   $\approx 1$ even at the lowest dose. BCR is the canonical mechanism-of-action target:
+   K562 is a *BCR-ABL*-positive leukemia line and Dasatinib is a BCR-ABL tyrosine kinase
+   inhibitor.
+2. susieLMM returns more than one credible set (BCR, plus transcriptional /
+   Mediator-complex hits), so the attribution plot has several panels to compare.
+
+This section depends on the processed sci-Plex data, which lives on internal storage, so
+the chunks below only run when that data is available. The actual susieLMM run
+takes several minutes, so we cache it.
+
+```{r real-data-setup}
+data_path <- "/projects/site/gred/crispr-stats/susieLMM/chemicals/processed_data.rds"
+attr_cache <- "/projects/site/gred/crispr-stats/susieLMM/chemicals/fit_attribution_Dasatinib_10.rds"
+have_chem_data <- file.exists(data_path)
+have_chem_data
+```
+
+```{r real-data-fit, eval=have_chem_data}
+dat <- readRDS(data_path)
+X <- dat$X
+Sigma <- dat$Sigma
+y_attr <- dat$Y[, "Dasatinib_10"]
+
+if (file.exists(attr_cache)) {
+  fit_attr <- readRDS(attr_cache)
+} else {
+  fit_attr <- susieLMM(X = X, y = y_attr, Sigma = Sigma, L = 20, verbose = FALSE)
+  saveRDS(fit_attr, attr_cache)
+}
+
+# Confirm the credible sets match what the batch screen reported.
+cs <- fit_attr$model$sets$cs
+for (i in seq_along(cs)) {
+  cat(sprintf("%s: %s\n", names(cs)[i],
+              paste(colnames(X)[cs[[i]]], collapse = ", ")))
+}
+```
+
+So
+
+1. susieLMM found 3 credible sets for Dasatinib at 10 nM
+2. BCR is recovered as its own credible set
+3. All credible sets are singletons
+
+Now, run attribution:
+
+```{r real-data-attribute, eval=have_chem_data}
+attr_dasatinib <- attribute(
+  fit_attr,
+  X = X,
+  y = y_attr,
+  Sigma = Sigma,
+  posterior_average = FALSE
+)
+```
+
+### Visualize row-level support
+
+```{r real-data-plot, eval=have_chem_data, fig.width=10, fig.height=5, dpi=200, out.width="100%"}
+plot(
+  attr_dasatinib,
+  label_top = 6,
+  main = "Dasatinib (10 nM): genes supporting each susieLMM credible set"
+)
+```
+
+Each panel actually draws *every* gene up to 80% cumulative support (controlled by the
+`max_cumulative_support` argument), so hundreds of segments are plotted. Only a few are
+visible because support is highly concentrated: the long tail of genes each contributes a
+fraction of a percent, so those segments are essentially flat against zero. The "top N
+rows" numbers in the per-panel note and in `summary()` are cumulative-support counts (how
+many genes you must add to reach 50%/80% of support), not the number of genes that visibly
+drive the panel. The BCR panel is the extreme case, where the top two genes alone account
+for nearly half of all positive support.
+
+### Top supporting genes per credible set
+
+```{r real-data-summary, eval=have_chem_data}
+summary(attr_dasatinib, top = 8)
+```
+
+The BCR panel is strikingly concentrated: a handful of genes explain most of the positive
+support, and they are dominated by **erythroid / heme-biosynthesis genes** such as
+*SLC25A37* (mitoferrin-1, the mitochondrial iron importer), *ALAS2* (erythroid
+5-aminolevulinate synthase), the glycophorins (*GYPA/GYPB/GYPE*), and globins
+(*HBG1/HBG2/HBA1*). This is biologically coherent rather than coincidental: K562 cells
+carry the *BCR-ABL* fusion and sit on an erythroid differentiation trajectory, so the
+genes whose covariance-adjusted residuals most resemble a *BCR* knockdown are precisely
+the erythroid-identity genes that *BCR-ABL* signaling normally holds in check. Attribution
+turns the abstract "Dasatinib $\rightarrow$ BCR" mapping into a concrete, inspectable list
+of the genes that drove it.
+
+The Mediator-complex / transcriptional credible sets (e.g. MED19, EP400) are more diffuse,
+which fits their role as broad transcriptional machinery rather than a single sharp
+program. This contrast between a tightly supported, interpretable credible set and a
+diffuse one is exactly the distinction the row-selection extension is meant to surface on
+real data.
+
+## Reproducibility
+
+Copy html to resdev:
+
+```{r, eval=FALSE}
+outfile <- "/gne/web/dev/apache/htdocs/people/chub9/projects/susie-LMM/attribute.html"
+infile <- "/home/chub9/R/dev/susielmm/vignettes/attribute.html"
+system(paste("cp", infile, outfile))
+```
+
+Code was run on sHPC via a RStudio CEDAR RoCS session.
+
+```{r}
+sessionInfo()
+```

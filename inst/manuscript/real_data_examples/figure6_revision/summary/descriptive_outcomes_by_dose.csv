@@ -1,0 +1,21 @@
+"dose","outcome","n","fraction"
+"10","No discovery",128,0.680851063829787
+"100","No discovery",126,0.670212765957447
+"1000","No discovery",113,0.601063829787234
+"10000","No discovery",85,0.452127659574468
+"10","Same credible sets",13,0.0691489361702128
+"100","Same credible sets",6,0.0319148936170213
+"1000","Same credible sets",9,0.0478723404255319
+"10000","Same credible sets",13,0.0691489361702128
+"10","Different credible sets",22,0.117021276595745
+"100","Different credible sets",31,0.164893617021277
+"1000","Different credible sets",38,0.202127659574468
+"10000","Different credible sets",69,0.367021276595745
+"10","SuSiE only",25,0.132978723404255
+"100","SuSiE only",25,0.132978723404255
+"1000","SuSiE only",25,0.132978723404255
+"10000","SuSiE only",20,0.106382978723404
+"10","susieLMM only",0,0
+"100","susieLMM only",0,0
+"1000","susieLMM only",3,0.0159574468085106
+"10000","susieLMM only",1,0.00531914893617021

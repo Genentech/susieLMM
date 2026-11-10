@@ -1,0 +1,43 @@
+{
+  "source_repository": "/cv/home/yeungj3/projects/susie-lmm-analysis",
+  "source_commit": "9a2ea72d21fab83e9c21b8c26b964f92d3a118aa",
+  "source_branch": "jake-biological-interpretations",
+  "copied_renderer_and_input_sha256": {
+    "inst/manuscript/Replogle_correlation_example/figure48/render.R": "da4dbb9b55c933d3745287a39fd243e974700bbf724a14493ee2a18713a68cb2",
+    "inst/manuscript/Replogle_correlation_example/figure48/reference_sessionInfo.txt": "ac02b74bffa14749d1c35ba7e48341459b66ebb70a623728828884a8b0a96fd4",
+    "inst/manuscript/Replogle_correlation_example/figure48/inputs/gene_order.csv": "f3c9a5a85f9314c500354825d39238797bc612ce93ffb620f5a807e4268ae631",
+    "inst/manuscript/Replogle_correlation_example/figure48/inputs/modules.csv": "96561897ea1695d2dd9a287837834fb9ec215a5e2324a0d1e1fccf9a7bda97aa",
+    "inst/manuscript/Replogle_correlation_example/figure48/inputs/correlations.csv": "c8a80833489273aeb4d5404532ecc0fe9b5ea213ebf5236888f1d94bc75fc549",
+    "inst/manuscript/Replogle_correlation_example/figure48/inputs/provenance.json": "9e0f7114c9d48ba79dcc94037ec6cbab6163e209090a3b850e384133d609abeb",
+    "inst/manuscript/Replogle_correlation_example/figure48/inputs/settings.dcf": "e1ed18fe91a74732b7216ea9db9ee3e71fe88b712c60654932e0e8bc14e1aac5",
+    "inst/manuscript/Replogle_correlation_example/figure48/inputs/manifest.csv": "5acfc6702e1c2953b6697a4a840bd0874fb98dd56758fe305f7ea0bccacfa1a4",
+    "inst/manuscript/Replogle_correlation_example/supplement48/render.R": "019adbc62f2eb0461682bb082d91b8742c32e42dcf3d1b0c3a00e96529648b52",
+    "inst/manuscript/Replogle_correlation_example/supplement48/reference_sessionInfo.txt": "763cc9a712ebbd7c8ac9055e81cc2d91dd707e401d212c7594b28f2e53348da2",
+    "inst/manuscript/Replogle_correlation_example/supplement48/inputs/validation_by_run.csv": "8a87451f0f80e561f12122ac3c8a5a6806a4e428e1ee7a917ca3982568efc504",
+    "inst/manuscript/Replogle_correlation_example/supplement48/inputs/nodes.csv": "c1a69b5c5efe1f59f328cda7943e9c1aecc532950ad7d50b28b8525bb4f4ac73",
+    "inst/manuscript/Replogle_correlation_example/supplement48/inputs/manifest.csv": "4db5f74e42b691014483c30de60bbbc6a147b9c6620608fd130581a27f802573",
+    "inst/manuscript/Replogle_correlation_example/supplement48/inputs/community_summary.csv": "e63b8895711a9bf37b97465899d501437c8c2bf094be18747ca5e932edbaa67a",
+    "inst/manuscript/Replogle_correlation_example/supplement48/inputs/provenance.json": "8e5003e1b4eeff55272e6a54406bc4c0fb5f44c70732c50ce0c7fbc52e3a5ae5",
+    "inst/manuscript/Replogle_correlation_example/supplement48/inputs/modules.csv": "96561897ea1695d2dd9a287837834fb9ec215a5e2324a0d1e1fccf9a7bda97aa",
+    "inst/manuscript/Replogle_correlation_example/supplement48/inputs/all_within_core_pairs.csv": "61330156442e8b03a65d0b304e773e9f3c53266ee57d0fa8784b691be9568540"
+  },
+  "figure_copies": {
+    "inst/manuscript/figure_parts/Replogle_correlations_main.png": {
+      "source": "/cv/home/yeungj3/projects/susie-lmm-analysis/interpretable_gene_gene_correlations/module_search/combined_module_cellcycle_heatmap.png",
+      "sha256": "2a255ca81ee907db613f53eec50d58676af55a1c87bc6e6438f852ba98a31677"
+    },
+    "inst/manuscript/figure_parts/Replogle_correlations_main.pdf": {
+      "source": "/cv/home/yeungj3/projects/susie-lmm-analysis/interpretable_gene_gene_correlations/module_search/combined_module_cellcycle_heatmap.pdf",
+      "sha256": "9a8c0c685d98c63665e286f74f38a2f523fe21298048dedc0b39ded05c7ec1f7"
+    },
+    "inst/manuscript/figure_parts/Replogle_correlations_supplement.png": {
+      "source": "/cv/home/yeungj3/projects/susie-lmm-analysis/interpretable_gene_gene_correlations/module_search/supplement48/figures/supplementary_networks_replication.png",
+      "sha256": "1287fa00d2d616fad0e00d8893a1dbcc641076dbe0a4fb797707d1059c4b17cf"
+    },
+    "inst/manuscript/figure_parts/Replogle_correlations_supplement.pdf": {
+      "source": "/cv/home/yeungj3/projects/susie-lmm-analysis/interpretable_gene_gene_correlations/module_search/supplement48/figures/supplementary_networks_replication.pdf",
+      "sha256": "3301d50661e9fe94fc356e33a7c1ed2b1de72c603a0e36ae769710dcefcee325"
+    }
+  },
+  "note": "R renderers and frozen input bytes copied unchanged. Local launchers resolve this manuscript bundle and do not depend on the analysis checkout. Main/supplement figures are staged as figure parts; no manuscript text or active figure adoption."
+}

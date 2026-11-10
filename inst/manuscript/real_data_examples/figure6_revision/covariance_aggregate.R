@@ -1,0 +1,20 @@
+stopifnot(nzchar(Sys.getenv("SLURM_JOB_ID")))
+root<-commandArgs(TRUE)[1]
+source("/cv/home/chub9/R/dev/susielmm/inst/manuscript/real_data_examples/figure6_revision/helpers.R")
+out<-file.path(root,"covariance_comparison","summary");dir.create(out,recursive=TRUE,showWarnings=FALSE)
+mapping<-read.csv(file.path(root,"summary/mappings.csv"),check.names=FALSE)
+real<-lapply(seq_len(752),function(i){
+  x<-readRDS(file.path(root,"covariance_real_results",sprintf("fit_%04d.rds",i)))
+  stopifnot(x$task==i,x$response==mapping$response_name[i]);x
+})
+mapping$lmm_mean_covariance<-vapply(real,function(x)format_cs(x$fit$cs),"")
+write.csv(mapping,file.path(out,"mappings.csv"),row.names=FALSE)
+diagnostics<-function(records)do.call(rbind,lapply(records,function(x){
+  f<-x$fit
+  data.frame(task=x$task,response=x$response,converged=f$converged,
+    outer_converged=f$outer_converged,outer_iterations=nrow(f$history),
+    niter=f$niter,n_cs=length(f$cs),elapsed=f$elapsed,sigma2=f$sigma2,sigma_g2=f$sigma_g2,
+    boundary=f$at_boundary,max_prior_variance=max(f$prior_variance))
+}))
+rd<-diagnostics(real);write.csv(rd,file.path(out,"real_diagnostics.csv"),row.names=FALSE)
+rm(real);gc()

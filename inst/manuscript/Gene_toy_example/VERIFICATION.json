@@ -1,0 +1,25 @@
+{
+  "render_job": "23791875",
+  "date": "2026-10-22",
+  "figures": {
+    "Gene_toy_main": {
+      "png_matches_render": true,
+      "copied_pdf_and_png_match_source": true,
+      "png_sha256": "a17407461a77386ba04082a1980f5e53f9f4713cbb8cde6be72ef54f5eea0a10",
+      "pdf_sha256": "dc86b95ba8e73e9dd7cb9403080713f8e623daa8719e1f0a889d3a6cc1ce7d2a"
+    },
+    "Gene_toy_supplement": {
+      "png_matches_render": true,
+      "copied_pdf_and_png_match_source": true,
+      "png_sha256": "2735aabb67f3e80514fb7a4e48b18f46bbd707cced9fca508b1573d136420d9c",
+      "pdf_sha256": "9655db5b30d7fa48acbf865f8fe613ae0a1b8622cca3c4dd76f8188c74b20868"
+    }
+  },
+  "metric_tables_unchanged": true,
+  "offline_html_valid": true,
+  "launcher_validation": "Python and shell syntax pass; seven-stage submissions, dependencies, 600/80 arrays, source snapshots, aibt settings and incomplete-run rejection checked using mocked sbatch.",
+  "full_simulation_rerun": false,
+  "scope": "Only figure rendering ran on Slurm for this transfer. Full model arrays were not rerun.",
+  "initial_launcher_issue": "Job 23791835 could not resolve scripts from the Slurm spool directory; corrected to use SLURM_SUBMIT_DIR before the successful validation.",
+  "csv_line_endings_normalized": "LF normalization after rendering; all parsed CSV fields verified identical."
+}

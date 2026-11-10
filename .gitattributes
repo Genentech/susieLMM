@@ -1,0 +1,5 @@
+*.tex linguist-detectable=false
+*.bib linguist-detectable=false
+*.sty linguist-detectable=false
+*.cls linguist-detectable=false
+*.sh linguist-detectable=false

@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\ifdefined\pdfminorversion\pdfminorversion=7\fi
+\usepackage{bc_template}
+\usepackage{xr-hyper}
+
+% to refer to supp and add "S" in front
+\externaldocument[S-][nocite]{supp}
+
+\usepackage[utf8]{inputenc}
+
+\usepackage{authblk} % Allows the \author[1] and \affil[1] syntax
+
+% title: 
+% susieLMM improves statistical power and reduces  in RNA fingerprinting 
+
+\title{susieLMM improves statistical power and reduces false positives in RNA fingerprinting}
+
+\author[1,*]{Benjamin B. Chu}
+\author[1]{Meena Subramaniam}
+\author[1]{Sandra Melo Carlos}
+\author[1]{Shiqi Xie} % Jake will ask Russell about whether he wants to be in this paper
+\author[1]{William F.\ Forrest}
+\author[1,*]{Jake Yeung}
+
+%  \affil[1]{Research \& Early Development (gRED), \orgname{Genentech}, \orgaddress{\street{1 DNA Way}, \city{South San Francisco}, \postcode{94080}, \state{CA}, \country{USA}}}
+
+\affil[1]{Research \& Early Development (gRED), Genentech, 1 DNA Way, South San Francisco, 94080, CA, USA}
+
+\affil[*]{Corresponding author: chub9@gene.com, yeungj3@gene.com}
+
+% % \date{
+% %     Genentech, AI Biology and Translation, South San Francisco, CA, USA\\
+% % }
+
+\begin{document}
+
+
+\maketitle
+
+\begin{abstract}
+Recent work has shown that RNA fingerprinting \cite{grabski2025mapping}, which uses sparse regression models, can connect drug compound responses to genetic knockouts to elucidate drug mechanism of action, off-target effects, and crosstalk of signaling pathways. However, gene expression responses are often correlated, violating the independence-error assumption of standard regression models. We introduce susieLMM, an extension of Sum of Single Effects (SuSiE, \cite{wang2020simple}) that accounts for the gene-gene covariances using a linear mixed model. We justify this modification by showing it monotonically improves the mixed model variational evidence lower bound. In simulations, susieLMM reduces false discoveries and improves power, while remaining computationally efficient. We then validate this in a real cross-experiment CRISPRi analysis, where susieLMM reduces maximum posterior inclusion probabilities in negative controls while achieving slightly higher target rankings in perturbed cells. Finally, we used susieLMM to explore a chemical screen of 188 compounds with imperfect ground truth annotations, and it increases precision from 11.7\% to 55.7\% compared to ordinary SuSiE, while recall decreases from 29.2\% to 15.5\%. RNA Fingerprinting and PC-SuSiE have precisions of 46.1\% and 44.5\%, respectively, with recall of 17.0\% for both. These results support modeling gene covariance to improve sparse perturbation mapping within RNA fingerprinting workflows.
+\end{abstract}
+
+\textbf{Keywords:} Bayesian sparse regression, variable selection, confounding, sample relatedness, RNA fingerprints, perturb-seq, CRISPR perturbation
+
+\section{Introduction}
+
+The Sum of Single Effects (SuSiE) model \cite{wang2020simple} has become an integral part of statistical genetics through its ability to perform fine-mapping in the presence of high linkage disequilibrium (LD) \cite{zou2022fine}. SuSiE is a Bayesian regression model that identifies a small set of features likely to explain variation in a response. The success of the framework is evidenced by its rapid expansion into multi-ancestry analysis \cite{lu2025improved,gao2024mesusie,yuan2024fine,rossen2026multisusie,lapierre2021identifying}, eQTL analysis \cite{denault2025fsusie,liu2025mfsusie,zhang2024integration}, improved power for weak signals \cite{mccreight2025susie,cui2024improving}, and various others \cite{zou2026fast,yang2025bayesian,yang2025multivariable,wallace2021more,yuan2023susie,wang2025fine}. While these iterations have largely focused on the traditional genome-wide association studies (GWAS) paradigm, the idea of high-dimensional sparse regression is conceptually useful beyond statistical genetics.
+
+In statistical \textit{genomics}, there has been broad interests in querying Perturb-seq data \cite{bock2022high,dixit2016perturb,adamson2016multiplexed} to study, predict, and interpret cellular behaviors across different biological contexts. See exemplary works in \cite{he2026squidiff,norman2019exploring,adduri2025predicting,zhu2025genome,wang2026x,dhaka2026hypermap}. In particular, the RNA fingerprinting framework \cite{grabski2025mapping} links complex disease states and drug responses with genetic knockout profiles. We find this idea promising: if a chemical treatment induces a transcriptional state that closely resembles one induced by a few specific genetic knockdowns, we can generate hypotheses about the drug's mechanism of action. For example, this could help us target cancer drivers that are currently undruggable \cite{dang2017drugging}, by screening massive compound libraries to identify molecules that transcriptionally mimic the inhibition or amplification of these genes.
+
+In the RNA fingerprinting setting, first a denoised matrix $\mathbf{X} \in \R^{n_{genes} \times n_{perturbations}}$ is estimated, where $X_{ij}$ represents the effect of perturbation $j$ on gene $i$. Then, one tries to explain variation in a response vector $\mathbf{y} \in \R^{n_{gene}}$ using one or more fingerprints. Here $\by$ may represent a disease signature, an environmental response, a chemical perturbation profile, or another measured modality. This gene-level regression step is typically carried out via sparse regression approaches, such as SuSiE \cite{wang2020simple}. However, genes are often co-expressed and organized into regulatory modules \cite{van2018gene}, so the rows of $\bX$ and $\by$ are hardly independent. Standard SuSiE ignores these gene-gene correlations, which can lead to inflated posterior inclusion probabilities (PIPs) even in rather simple situations. 
+
+To make the problem concrete, consider a simple illustration in Figure \ref{fig:susie_vs_susieLMM}. Here we simulated $n=1000$ samples arranged into correlated blocks, and $p=1000$ features with 10 causal predictors. Details of this simulation is represented later in section \ref{sec:power_and_fdr}. Standard SuSiE, which treats the rows as independent, missed 2 causal predictors and returned 3 false credible set, whereas susieLMM recovered all ten causal predictors and 0 false positives.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/Figure1.pdf}
+    \caption{\textbf{SuSiE vs susieLMM with correlated rows.} Posterior inclusion probabilities (PIPs) are plotted for standard SuSiE (left) and susieLMM (right) for a simulated data with structured confounding. Red dots mark the ten causal predictors. Circled dots means the predictor lies in a 95\% credible set.}
+    \label{fig:susie_vs_susieLMM}
+\end{figure}
+
+The RNA Fingerprinting pipeline alleviates this issue by removing the effect of top 30 principal components (PC) from the response before SuSiE regression. This adjustment may supress background variation induced by cell cycles, stress, and other sources, but may also remove perturbation signals and leave residual gene-gene dependency on the table. We call this PC-corrected SuSiE (PC-SuSiE) and evaluate it against other approaches, including the full RNA Fingerprinting pipeline which includes additional screenings. These considerations motivate a complementary approach that directly models residual covariance within the sparse regression step.
+
+Here, we introduce \textbf{susieLMM}, a Sum of Single Effects Linear Mixed Model designed to perform sparse Bayesian regression on individual-level data while accounting for sample structure. The software builds on top of the original \texttt{susieR} package, performing successive block updates between the mean effects $\bbeta$ (using the original \texttt{susie} function after proper rotation) and variance components (treated as hyperparameters). These block updates monotonically improve the LMM variational evidence lower bound (ELBO). Computationally, this approach requires an initial eigen-decomposition scaling as $\mathcal{O}(n^3)$, where $n$ is the sample size, but the remaining updates to both $\bbeta$ and variance components scale linearly in the number of samples or features. In this paper, $n$ is the number of genes, which satisfies $n \le 20,000$ for all practical purposes. Together, these properties make susieLMM a practical extension of SuSiE for fine-mapping genetic and chemical perturbation signals when gene-gene correlations cannot be ignored.
+
+\section{Method}
+
+SuSiE \cite{wang2020simple} assumes a Bayesian linear model
+\begin{align*}
+    \by &= \bX\bbeta + \epsilon, \quad \epsilon \sim \mathcal{N}(0, \sigma^2\bI),
+\end{align*}
+with a sum-of-single-effects (SuSiE) prior on $\bbeta$:
+\begin{align*}
+    \bbeta &= \sum_{l=1}^L \bbeta_l.
+\end{align*}
+Each $\bbeta_l$ has exactly 1 non-zero element with effect size $\beta_l \sim \mathcal{N}_1(0, \sigma_{0l}^2)$, see the original paper \cite{wang2020simple} for its detailed description and motivation. 
+
+In the RNA fingerprinting setting \cite{grabski2025mapping}, $\bX \in \R^{n_{genes} \times n_{perturbations}}$ contains reference fingerprints and $\by \in \R^{n_{genes}}$ is a query response. This is a problem because the linear model assumes the underlying errors $\epsilon$ are uncorrelated, which is violated because genes are correlated. Such gene-gene correlations are essentially confounders, and not adjusting for them represents a case of model mis-specification.
+
+\subsection{A linear mixed model}
+
+Linear mixed models are widely used in statistical genetics to account for population structure and relatedness \cite{price2010new,kang2010variance,tsai2024parametric}. Inspired by this literature, susieLMM has the following model 
+\begin{align}\label{eq:susie_LMM}
+    \by &= \bX\bbeta + \bz + \epsilon, \quad \bz \sim \mathcal{N}(0, \sigma_g^2\bSigma), \quad \epsilon \sim \mathcal{N}(0, \sigma^2\bI).
+\end{align}
+$\bz$ is a random effect term that captures the covariance among rows (genes) of $\by$, where the gene-gene covariances are provided by a known positive semidefinite matrix $\bSigma$. 
+
+Under this model,
+\begin{align*}
+    \E(\by | \bbeta) &= \bX\bbeta\\
+    \Var(\by | \bbeta) &= \sigma_g^2\bSigma + \sigma^2\bI,
+\end{align*}
+so we effectively partitioned the variance of $\by$ into its structured $\sigma_g^2$ and unstructured $\sigma^2$ components (i.e. those that can be explained by gene-gene correlations vs pure background noise). Parameters to be estimated are $\bbeta$, $\sigma^2$, and $\sigma_g^2$, while $\bSigma$ is assumed fixed throughout. This can be achieved by maximizing the likelihood, or evidence lower bound, defined by these conditional moments. We will do so via block updates. 
+
+\subsection{Mean effect estimation via whitening + vanilla SuSiE}
+
+Suppose $\sigma_g^2$ and $\sigma^2$ are known (again, $\bSigma$ is assumed fixed throughout) and we wish to estimate $\bbeta$. First we use $\bW = \left(\sigma_g^2\bSigma + \sigma^2\bI\right)^{-1/2}$ to rotate the data:
+\begin{align*}
+    \by^* = \bW\by, \quad \bX^* = \bW\bX.
+\end{align*}
+Both $\by^*$ and $\bX^*$ have the same dimensions as the original $\by$ and $\bX$ respectively, but the whitened data now has distribution
+\begin{align*}
+    \E(\by^* | \bbeta) &= \bW \E(\by | \bbeta) = \bX^*\bbeta\\
+    \Var(\by^* | \bbeta) &= \bW\Var(\by | \bbeta)\bW = \bW\left(\sigma_g^2\bSigma + \sigma^2\bI\right)\bW = \bI.
+\end{align*}
+Thus 
+\begin{align*}
+    \by^* | \bbeta,\sigma^2,\sigma_g^2 \sim \mathcal{N}(\bX^*\bbeta, \bI).
+\end{align*}
+In particular, rows of $\by^*$ are no longer correlated. This means that, conceptually, one can update $\bbeta$ by running a single iteration of standard SuSiE on $(\by^*, \bX^*)$. Note that each new estimate of $\hat{\sigma}_g^2$ and $\hat{\sigma}^2$ forms a different $\bW$, which makes it seem like each update requires a separate matrix inversion. In practice, we apply a computational trick so that the required rotation can be done in $\mathcal{O}(n)$ time rather than $\mathcal{O}(n^3)$, assuming the eigendecomposition of $\bSigma$ has been precomputed. Details are deferred to Supplemental \ref{S-sec:algorithm_details}. 
+
+\subsection{Variance component estimation}
+
+Now suppose we wish to update $(\sigma_g^2, \sigma^2)$, while holding the current variational posterior $q$ fixed. Let $\bar{\bbeta}=E_q(\bbeta)$ denote the current posterior mean (e.g. output of an outer SuSiE iteration). We can update $\sigma_g^2, \sigma^2$ by maximizing the evidence lower bound (ELBO):
+\begin{eqnarray*}
+    \mathcal{L}_{ELBO}(\sigma_g^2, \sigma^2 | q)
+    &=& -\frac{1}{2} \log\det(\bV) - \frac{1}{2} E_q [(\by - \bX\bbeta)^t \bV^{-1} (\by - \bX\bbeta)] \\
+    &&- \sum_{l=1}^L D_{KL}(q_l(\bbeta^{(l)}) \ \| \ \Pr[\bbeta^{(l)}]) + c
+\end{eqnarray*}
+where $\bV = \sigma_g^2\bSigma + \sigma^2\bI$ and $q(\bbeta^{(1)},\ldots,\bbeta^{(L)})=\prod_{l=1}^Lq_l(\bbeta^{(l)})$ is the variational posterior. Because the prior for $\bbeta$ does not depend on $\sigma_g^2$ or $\sigma^2$, the KL divergence term is fixed under the variational posterior $q(\bbeta)$. Thus, 
+\begin{equation}\label{eq:elbo}
+    \begin{aligned}
+        \mathcal{L}_{ELBO}(\sigma_g^2, \sigma^2 | q) 
+        =& -\frac{1}{2} \log\det(\bV) - \frac{1}{2}(\by - \bX\bar{\bbeta})^t \bV^{-1} (\by - \bX\bar{\bbeta}) \\
+        &- \frac{1}{2}\text{Tr}(\bX^t \bV^{-1} \bX \Var_q(\bbeta)) + c.
+    \end{aligned}
+\end{equation}
+The correction term $\Tr(\bX^t \bV^{-1} \bX \Var_q(\bbeta))$ accounts for the variability of predictions due to uncertainty in $\bbeta$. As the posterior for $\bbeta$ becomes sharper, $\Var_q(\bbeta) \to 0$, and $\mathcal{L}_{ELBO}$ converges to the Gaussian profile likelihood.
+
+At first glance, maximizing equation \eqref{eq:elbo} is a 2D optimization problem. Fortunately, we can apply the "ratio trick" \cite{patterson1971recovery,kang2008efficient} and eigendecomposition to $\bSigma$, so that it reduces to an efficient 1D optimization, see Supplemental section \ref{S-sec:algorithm_details} for details. Although this $n$-dimensional eigendecomposition only has to be done once, it is still a computational bottleneck when $n \ge 20000$. Low rank approximations can alleviate this issue but we do not pursue them in the current manuscript. 
+
+For fixed variance components, the whitened SuSiE ELBO differs from the mixed-model ELBO only by a term constant in $q$ and the sparse-prior parameters, so SuSiE's coordinate-ascent updates also improve the mixed-model ELBO. As a result, these alternating updates produce a nondecreasing ELBO. The final algorithm is summarized as Algorithm \eqref{S-alg:modified_IBSS_ELBO} in the supplement. 
+
+\subsection{Related methods extending SuSiE}\label{sec:relationship_with_susie_inf}
+
+SuSiE-inf \cite{cui2024improving} is a special case of susieLMM when $\bSigma \propto \bX\bX^t$. Their model is
+\begin{align*}
+    \by &= \bX\bbeta + \bX\balpha + \epsilon, \quad \balpha \sim N(0, \tau^2\bI), \quad \epsilon \sim \mathcal{N}(0, \sigma^2\bI),
+\end{align*}
+where $\balpha$ captures small (infinitesimal) effects. A straighforward computation reveals
+\begin{align*}
+    \Var(\by | \bbeta) &= \bX\Var(\balpha)\bX^t + \Var(\bepsilon) = \tau^2\bX\bX^t + \sigma^2\bI.
+\end{align*}
+So when $\bSigma \propto \bX\bX^t$, SuSiE-inf is equivalent to susieLMM \eqref{eq:susie_LMM}. This means that when $\bX$ and $\by$ are measured in the same experiment/modality, running SuSiE-inf may be sufficient to account for background gene-gene correlations, assuming that $\bX\bX^t$ is a good empirical estimate for it. However in our practical application, $\bX$ and $\by$ could be measured in different experiments, cell lines, or modalities, so the row correlation structure of $\by$ is generally not the same as the correlation structure observed in $\bX$.
+
+SuSiE-ash \cite{mccreight2025susie} replaces the SuSiE-inf prior on $\balpha$ with the ash \cite{stephens2017false} (mixture of univariate Gaussian) prior. It allows more flexible modeling of weak and moderate effects through the same $\bX\balpha$ term, but as a consequence, it does not directly account for covariance structures that arise separately between $\by$ and $\bX$.
+
+Finally, another related approach is SuSiE-adj \cite{wang2025fine}, which uses an LMM to obtain adjusted association statistics and an adjusted LD matrix, then supplies these to summary-statistics-based SuSiE \cite{zou2022fine}. In this approach, the covariance adjustment and marginal LMM regression are done separately, and are subsequently combined through \texttt{susie\_rss}. Although this pipeline could in principle be adapted for our purposes, it requires 3 separate pre-processing and fitting stages, with the covariance adjustment fixed before fine-mapping. We instead update the variance components and the sparse effects within a single fit.
+
+\subsection{Estimating the covariance matrix}\label{sec:cov_estim_on_cells}
+
+Throughout this work, $\bSigma$ is treated as a fixed input to susieLMM. Covariance estimation in high-dimensional settings is known to be difficult and is an independent research topic from our problem, see \cite{fan2016overview,cai2016estimating} for recent reviews. Nevertheless, Supplemental \ref{S-sec:sigma_estimation_in_gwps} provides a workflow that we used in our applications, following common use cases. The important point to remember is that $\bSigma$ should be estimated from the query dataset that produced the response $\by$, for example based on DMSO control cells or NTCs. 
+
+\section{Results}
+
+\subsection{Simulation under diverse sample dependency structures}\label{sec:power_and_fdr}
+
+We first expanded the example in Figure \ref{fig:susie_vs_susieLMM} to four qualitatively different row-covariance structures: independent rows (Identity), exchangeable blocks (Block), Erdos-Renyi random graphs (ER), and sequential dependence (AR1). For every condition, we used 100 replicates with $n=p=1000$, divided the rows into 100 independent modules of size 10, and selected 10 causal predictors. We varied the structured-background variance over $\sigma_g^2\in\{0.1,1,4,10\}$ and compared ordinary SuSiE \cite{wang2020simple}, SuSiE-inf \cite{cui2024improving}, SuSiE-ash \cite{mccreight2025susie}, and susieLMM, all with $L=20$. The true row-correlation matrix was supplied to susieLMM. Power was the fraction of causal variables covered by at least one 95\% credible set, and empirical FDR was the fraction of returned credible sets containing no causal variable. Details for this (and all subsequent) simulations are provided in Supplemental Section \ref{S-sec:simulation_details}.
+
+The result is depicted in Figure \ref{fig:power_vs_fdr}. In the Identity case, ordinary SuSiE, SuSiE-inf, and susieLMM agreed as expected, while SuSiE-ash was less powerful. Under structured covariance, the empirical FDR of ordinary SuSiE and SuSiE-ash generally increased with $\sigma_g^2$, whereas SuSiE-inf and susieLMM remained calibrated. For example, in the Block setting at $\sigma_g^2=10$, ordinary SuSiE and SuSiE-ash had empirical FDRs of 0.495 and 0.527, respectively, compared with 0 for SuSiE-inf and 0.001 for susieLMM. susieLMM generally matched or modestly exceeded the power of SuSiE-inf at the larger structured-variance values, likely because it was given the population covariance matrix.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figures/Figure2.pdf}
+    \caption{\textbf{Accounting for row covariance controls false discoveries.} Comparison of various SuSiE-like methods across different correlation structures and confounding variance $\sigma_g^2$ (in all cases $\sigma^2=1$). As structured background variance increased, empirical FDR became inflated for standard SuSiE and SuSiE-ash. SuSiE-inf and susieLMM controlled FDR across the evaluated $\sigma_g^2$ values because they separated structured covariance from background noise. Points are means over 100 replicates and ribbons show $\pm1$ standard deviation. The true correlation matrix $\bSigma$ was supplied to susieLMM.}
+    \label{fig:power_vs_fdr}
+\end{figure}
+
+\subsection{Simulation under structured transcriptional background}
+
+We next considered an RNA fingerprinting setting in which the genetic-reference matrix and chemical query have different transcriptional backgrounds, representing batch effects, mismatched cell lines, or different experimental modalities. We divided 1000 genes into 100 blocks, and within each block, genes were correlated when the program was active and independent otherwise. Different programs were active in the genetic reference and chemical background, with some overlap, so the covariance estimated from $\bX$ did not match the background covariance in $\by$ (see Supplemental Section \ref{S-sec:simulation_details} for details). In each of 100 replicates, we estimated the query covariance by shrinkage using 1000 independently generated control profiles and supplied it to susieLMM. We also included PC-SuSiE, which removed the top 30 PCs estimated from the same controls from the response before fitting ordinary SuSiE, leaving the reference dictionary unchanged.
+
+The result is shown in Figure \ref{fig:RNA_fingerprinting_simulation}. When the structured background was weak, all methods performed similarly. As $\sigma_g^2$ increased, however, ordinary SuSiE, SuSiE-inf, and SuSiE-ash produced more false discoveries and lost power, whereas susieLMM maintained near-zero empirical FDR and generally greater power despite not knowing the true $\bSigma_y$. PC-SuSiE reduced false discoveries relative to ordinary SuSiE but did not fully restore FDR control. It also retained less power than susieLMM under strong background variation. These results demonstrate the benefit of estimating the background covariance from the dataset that produced the query rather than using the average covariance of the reference dictionary.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{figures/Figure3.pdf}
+    \caption{\textbf{Query-specific covariance improves power and controls false discoveries.} As structured background increased, susieLMM generally retained greater power (top) and near-zero FDR (bottom), whereas the competing SuSiE-like methods lost power and produced more false discoveries. susieLMM was supplied with a shrinkage covariance estimate, not the true population covariance. Points show means over 100 replicates and ribbons show $\pm1$ standard deviation.}
+    \label{fig:RNA_fingerprinting_simulation}
+\end{figure}
+
+\subsection{Weak sample correlations can "accumulate" into strong confounding}\label{sec:eigenvalue}
+
+Given that susieLMM adjusts for row correlation, one might expect ordinary SuSiE and susieLMM to behave similarly when the off-diagonal elements of $\bSigma$ are small. We tested this intuition using exchangeable blocks with pairwise correlation $\rho=0.1$ while varying $n\in\{100,500,1000,5000,10000\}$ and $\sigma_g^2\in\{0.1,1,4,10\}$. For a block of size $n_m$, the largest eigenvalue is $1+(n_m-1)\rho$, which increases as the block size $n_m$ grows. susieLMM received a shrinkage covariance estimate computed as \texttt{corpcor::cov.shrink(t(X))} and normalized to have mean diagonal one. The complete block construction and fitting protocol are reported in Supplemental Section \ref{S-sec:simulation_details}.
+
+The result is shown in Figure \ref{fig:accumulate}. At $n=100$, all four methods had empirical FDR near zero. As $n$ increased, however, FDR rose sharply for ordinary SuSiE and more moderately for SuSiE-ash and SuSiE-inf. At $n=10000$ and $\sigma_g^2=10$, empirical FDR was 0.206 for ordinary SuSiE, 0.104 for SuSiE-ash, 0.016 for SuSiE-inf, and 0 for susieLMM. susieLMM maintained strict FDR control while matching or exceeding the power of the competing methods. This simulation suggests that incorporating row relatedness can be important even when individual correlations appear weak.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/Figure4.pdf}
+    \caption{\textbf{Weak sample correlations can accumulate with increasing sample size, driving FDR inflation.} Comparison of power (top) and empirical FDR (bottom) for ordinary SuSiE, SuSiE-inf (MoM), SuSiE-ash, and susieLMM across sample sizes ($n$) and structured variance levels ($\sigma_g^2$). As $n$ increased, ordinary SuSiE and SuSiE-ash exhibited increasing FDR, whereas susieLMM remained calibrated without sacrificing power. SuSiE-inf failed to converge for at least one condition in 15 of the 100 replicate seeds within 5000 iterations, so its summaries use the remaining 85 seeds. Points show means and ribbons show $\pm1$ standard deviation. SuSiE, SuSiE-ash, and susieLMM summaries use all 100 replicates. susieLMM used a shrinkage covariance estimate from $\bX$, normalized to have mean diagonal one. One fit reached the outer-iteration limit; its final output was retained.}
+    \label{fig:accumulate}
+\end{figure}
+
+To understand this phenomenon, consider the eigenvalues and eigenvectors of $\bSigma$, denoted by $\blambda$ and $\bU$. If $\tilde{\bz}=\bU^t\bz$, then $\Var(\tilde{z}_i)=\sigma_g^2\lambda_i$. Thus, small pairwise correlations can still create a high-variance direction when the largest eigenvalue of $\bSigma$ grows with $n$. Standard SuSiE can then attribute variation along that direction to whichever predictor happens to correlate with it. Additional details are given in Supplemental Section \ref{S-sec:supp_eigenvalue_explanation}. The accumulation effect is therefore not specific to block covariance: it can arise whenever the largest eigenvalue of $\bSigma$ scales with sample size.
+
+\subsection{Cross-experiment validation using independent CRISPRi perturb-seq datasets}\label{sec:results_jost}
+
+We next evaluated susieLMM using single-cell expression profiles from a CRISPRi titration experiment \cite{jost2020titrating}. We mapped these profiles to an independent reference dictionary derived from the Replogle genome-wide CRISPRi screen \cite{replogle2022mapping}, available through the \texttt{RNAFingerprintingData} R package \cite{grabski2025mapping}. After aligning the query and reference data, the dictionary contained 7559 genes and 4098 perturbation fingerprints. Each query response $\by_i$ was the normalized expression profile of one cell. We compared ordinary SuSiE, susieLMM, and PC-SuSiE on the same inputs, estimating $\bSigma$ and PCs from non-targeting control (NTC) cells in the query experiment (Supplemental Section \ref{S-sec:sigma_estimation_in_gwps}).
+
+We first examined maximum PIP in 2110 NTC cells, serving as negative controls where no selection is expected. We randomly divided the NTCs into five folds of 422 cells, estimating $\bSigma$ from the other 1688 cells before fitting each held-out fold. The mean maximum PIP decreased from 0.311 for ordinary SuSiE to 0.210 for susieLMM and 0.226 for PC-SuSiE (Figure \ref{fig:gwps}A). The fraction of NTCs with at least one 95\% credible set decreased from 11.2\% for SuSiE to 7.1\% for PC-SuSiE and 6.1\% for susieLMM. Thus, both adjustments reduced selection in NTCs, with susieLMM showing a slight improvement.
+
+As a positive control, we considered the 14025 cells whose perturbed gene was represented in the dictionary. We measured Top-$K$ accuracy as the fraction of cells in which the known target ranked among the top $K$ fingerprints by PIP. The three methods gave similar results (Figure \ref{fig:gwps}B). Top-200 accuracy was 31.2\% for ordinary SuSiE, 31.9\% for susieLMM, and 31.1\% for PC-SuSiE, while Top-1 accuracy was 9.4\%, 9.6\%, and 9.5\%, respectively.
+
+In this example, susieLMM showed modest improvements both in reducing maximum PIP in NTCs and achieving higher target rankings in perturbed cells. Note we restricted the comparison here to SuSiE, susieLMM, and PC-SuSiE, because the full RNA Fingerprinting pipeline does not expose the raw PIPs used in this evaluation. The following section compares their gene assignments with those from the full pipeline.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{figures/Figure5.pdf}
+    \caption{\textbf{susieLMM reduces maximum PIPs in negative controls while maintaining similar target rankings.} \textbf{A}: Density of maximum PIP in 2110 NTC cells from the Jost CRISPRi experiment. \textbf{B}: Top-$K$ accuracy among 14025 cells whose perturbed gene is represented in the dictionary, defined as the fraction with that gene among the top $K$ fingerprints ranked by PIP. The gray dashed line shows the accuracy expected under random ranking.}
+    \label{fig:gwps}
+\end{figure}
+
+\subsection{Cross-modality perturbation mapping in a chemical screen}\label{sec:results_chemicals}
+
+We then considered a cross-modality application, mapping chemical perturbations to genetic perturbations. We used K562 profiles from the sci-Plex drug screen \cite{srivatsan2020massively}, which measured 188 compounds at four doses, and the same Replogle CRISPRi dictionary \cite{replogle2022mapping}. After SCTransform normalization and gene alignment, the data contained 7720 genes and 4098 reference fingerprints. We formed one pseudobulk response per drug-dose condition by summing scaled Pearson residuals and subtracting the DMSO-control mean multiplied by the number of cells. Ordinary SuSiE and susieLMM used the same 752 responses and unscaled dictionary, with $L=20$. As in the preceding application, susieLMM used a shrinkage covariance matrix estimated from query controls and normalized by its mean diagonal (Supplemental Figure \ref{S-fig:chemical_gene_gene_cor}). Preprocessing and fitting details are given in Supplemental Section \ref{S-sec:supp_chemical_results}.
+
+We also included PC-corrected SuSiE (PC-SuSiE), which removes 30 DMSO-control principal components from the response before fitting the same regression, and the released RNA Fingerprinting pipeline with its default settings \cite{grabski2025mapping}. PC-SuSiE follows RNA Fingerprinting pipeline's PC correction, giving us a better baseline to compare with SuSiE and susieLMM without its more complicated pre/post-processing steps, which additionally screens candidate fingerprints, accounts for uncertainty in the reference profiles, filters credible sets, and constructs joint fingerprints. Thus, the comparison with RNA Fingerprinting evaluates complete analysis workflows, whose differences extend beyond the regression model.
+
+To assess agreement with pharmacological annotations, we pooled each compound's credible-set genes across the four doses and compared all 17578 compound pairs. We predicted a relationship when two compounds shared at least one credible-set gene, and treated the 979 pairs sharing an annotated target as positives. Precision was the fraction of predicted pairs sharing an annotated target, while recall was the fraction of these 979 annotated pairs recovered, see Supplemental \ref{S-sec:supp_chemical_results} for details. 
+
+The result is shown in Figure \ref{fig:chemical_screen}A. SuSiE, susieLMM, PC-SuSiE, and RNA Fingerprinting had precisions of 11.7\%, 55.7\%, 44.5\%, and 46.1\%, respectively, with recalls of 29.2\%, 15.5\%, 17.0\%, and 17.0\%. Compared with RNA Fingerprinting, susieLMM increased precision by 9.6 percentage points, with a smaller absolute decrease in recall of 1.4 percentage points (computed from the unrounded values). susieLMM predicted 273 drug pairs, including 152 annotation-positive pairs, compared with 360 and 166 for RNA Fingerprinting. Thus, the higher precision was accompanied by a modest reduction in the number of recovered annotated pairs. PC-SuSiE had precision and recall similar to the full pipeline, showing that control-PC correction accounted for much of this difference. Note, these results describe a precision--recall tradeoff where target annotation is imperfect. 
+
+We next examined how the assignments differed across doses (Figure \ref{fig:chemical_screen}B). SuSiE and susieLMM disagreed for 31.4\% of compounds at 10 nM (59 of 188), increasing to 54.3\% at 10,000 nM (102 of 188). Most of this increase came from conditions in which both methods returned credible sets but selected different set collections (13 conditions at 10 nM versus 53 at 10,000 nM). We suspect a large dose introduces broad toxicity response which SuSiE attributes to specific genetic perturbations, although based on the annotation itself we cannot distinguish toxicity-related responses from a genuine signal. 
+
+We highlight a few specific genes in Figure \ref{fig:chemical_screen}C to illustrate these differences. Ordinary SuSiE returned \textit{TRA2B}, \textit{POLRMT}, and \textit{TSEN2} in 65, 41, and 38 conditions, compared with 7, 1, and 0 for susieLMM. In contrast, SuSiE returned \textit{BAP1} and \textit{SUDS3} in 56 and 33 conditions, whereas susieLMM returned them in 47 and 25 conditions, respectively. Thus, some broad associations became less frequent under susieLMM, while these examples associated with HDAC-related compounds were largely retained. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/Figure6.pdf}
+    \caption{\textbf{Inferring drug mechanism-of-action by regressing drug effects onto Replogle genome-wide CRISPRi data.} Results cover 188 drugs at four doses. \textbf{A}: Drug-pair precision and recall, pooling credible-set genes across doses and using shared target annotations as the reference. The dashed line shows the proportion of pairs sharing an annotated target (5.6\%). \textbf{B}: SuSiE vs susieLMM outcomes at each dose, expressed as fractions of all 188 compounds. \textbf{C}: Number of drug-dose conditions containing each of eight representative genes in a returned set, counting each gene once per condition. }
+    \label{fig:chemical_screen}
+\end{figure}
+
+\section{Discussion}
+
+We introduced susieLMM to account for residual row covariance in sparse Bayesian regression, motivated by applications to RNA fingerprinting \cite{grabski2025mapping}. The method accepts a design matrix $\bX$, a response $\by$, and a covariance matrix $\bSigma$, which can be estimated from controls in the query experiment. Our simulations show that accounting for structured background variation can reduce false discoveries and improve power when the supplied covariance represents that background.
+
+In the CRISPRi experiment, both susieLMM and PC-SuSiE reduced maximum PIPs in NTCs while maintaining similar rankings of known targets. susieLMM had the lowest observed NTC assignment rate, nearly halving the fraction with at least 1 credible set relative to SuSiE. In the chemical screen, it offered higher precision than RNA Fingerprinting (55.7\% vs 46.1\%) and a modest decrease in recall (15.5\% vs 17.0\%). Note these comparisons are not ideal, since drug-pair annotations are incomplete in practice. The dose and recurrent-gene examples therefore represent proof-of-concepts.
+
+These findings suggest that susieLMM should complement existing perturbation analyses. RNA Fingerprinting is a full pipeline that combines preprocessing, candidate screening, regression, reference-uncertainty propagation, and credible-set filtering. susieLMM addresses the regression step by explicitly modeling residual covariance. Our result suggests that incorporating susieLMM as an alternative regression engine within RNA Fingerprinting may be worthwhile. Such an integration would require further development and evaluation, but it could be achieved with a concerted effort.
+
+A few implementation details are worth mentioning. First, susieLMM reuses the single-effect updates from \texttt{susieR} and adds a variance component update tailored to the mixed-model likelihood, keeping the package relatively lean and modular. Second, after eigendecomposing $\bSigma$, our variance component update reduces to a bounded one-dimensional optimization, which can be solved efficiently. SuSiE-inf is a special case of susieLMM when $\bSigma \propto \bX\bX^t$. However, even in this special case, SuSiE-inf uses alternating method-of-moments updates to estimate variance components. This distinction may contribute to their different numerical behavior, where 15 of 100 SuSiE-inf runs did not converge (Figure \ref{fig:accumulate}). Thus, even closely related models can behave differently in practice because of their optimization algorithms.
+
+A practical consideration for susieLMM is its dependency on an accurately estimated $\bSigma$. In perturb-seq experiments, $\bSigma$ can be estimated due to the abundance of NTCs and DMSO controls, although the accuracy of these estimates have not been precisely established due to the noisy nature of these datasets. Fortunately, we saw that susieLMM remains fairly robust when $\hat{\bSigma}$ is estimated. We also saw that $\bSigma$ may appear very similar to the identity (off-diagonal elements $\approx 0.005$ and $\approx 0.1$ in our 2 real-data examples), yet may be crucial for FDR calibration (Figure \ref{fig:accumulate}). This suggests that in a high-dimensional regime, small effects multiply, and ignoring these seemingly negligible correlations can lead to false positives. 
+
+Finally, portions of the susieLMM software and manuscript preparation were assisted by large language models. All mathematical derivations, study design choices, analyses, code, and manuscript text were reviewed and finalized by the authors, who take full responsibility for the content.
+
+\newpage
+\bibliographystyle{unsrt} 
+\bibliography{references}
+
+
+\end{document}

@@ -1,0 +1,25 @@
+{
+  "dataset": "DS000019892 / K562_gwps",
+  "discovery_cells": 31886,
+  "validation_cells": 31664,
+  "validation_runs": 134,
+  "network_display": "All 48 frozen genes; six separate within-core networks. Keep |discovery Pearson r| >= 0.10 uniformly for all six cores, then color by held-out Pearson r. This display rule differs from the reciprocal-top-10 positive network used for community discovery. No between-core edges shown.",
+  "replication": "All 15 eligible discovery communities (>=5 genes), each represented by its frozen core of up to 8 genes. Original S/G2M reference sets are not additional discovered communities.",
+  "bootstrap": {
+    "seed": 20261024,
+    "replicates": 2000,
+    "estimand": "Equal-weight average of within-run mean pairwise correlations",
+    "method": "Resample the 134 runs with replacement, percentile 95% intervals; conditional on selected cores."
+  },
+  "source_sha256": {
+    "interpretable_gene_gene_correlations/module_search/figure48/inputs/gene_order.csv": "f3c9a5a85f9314c500354825d39238797bc612ce93ffb620f5a807e4268ae631",
+    "interpretable_gene_gene_correlations/module_search/figure48/inputs/correlations.csv": "c8a80833489273aeb4d5404532ecc0fe9b5ea213ebf5236888f1d94bc75fc549",
+    "interpretable_gene_gene_correlations/module_search/figure48/inputs/modules.csv": "96561897ea1695d2dd9a287837834fb9ec215a5e2324a0d1e1fccf9a7bda97aa",
+    "interpretable_gene_gene_correlations/module_search/annotations.csv": "62c5c0b9c991db2151840c7f5e34dcea977d0e1a9ea4b653e5e33355278f73ed",
+    "interpretable_gene_gene_correlations/module_search/core_pair_correlations.csv": "da8f589bfdacec4a621eab9685a7b7e882c7f319263ed8c6163f24bb4bce6ae7",
+    "interpretable_gene_gene_correlations/outputs/all_pairs.csv": "d1650ae4c43502f85456ad0a149737d911ff50c46fc6a4132b7298d00c0df862",
+    "interpretable_gene_gene_correlations/module_search/annotated_summary.csv": "e63b8895711a9bf37b97465899d501437c8c2bf094be18747ca5e932edbaa67a",
+    "interpretable_gene_gene_correlations/module_search/validation_by_run.csv": "8a87451f0f80e561f12122ac3c8a5a6806a4e428e1ee7a917ca3982568efc504",
+    "interpretable_gene_gene_correlations/module_search/analyze.R": "391a37b0898f057177c2dcdc03e140646b6c47854381b151829799d7f310b588"
+  }
+}
