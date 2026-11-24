@@ -11,20 +11,15 @@ devtools::install("susieLMM")
 
 ## Usage
 
-The main fitting function is `susieLMM(X, y, Sigma, L=10)`. Its usage mirrors `susie(X, y, L=10)`, with an extra input `Sigma`. Here `Sigma` should be an `n` by `n` positive semidefinite matrix representing the structured covariance among samples. We recommend scaling it as `Sigma / mean(diag(Sigma))`.
+This package exports one main function `susieLMM(X, y, Sigma, L=10)`. 
 
-The progress output reports `h2`, the fraction of residual variance attributed to the structured component encoded by `Sigma`. With the recommended scaling, `h2 = sigma_g2 / (sigma_g2 + sigma2)`. For general scaling, let `m = mean(diag(Sigma))`; then `h2 = m * sigma_g2 / (m * sigma_g2 + sigma2)`. The variance ratio `delta = sigma_g2 / sigma2` is still stored in the fit history.
+Its usage mirrors the original [susie](https://stephenslab.github.io/susieR/reference/susie.html#ref-usage) function, with an extra input `Sigma`. Here `Sigma` should be an `n` by `n` (where `n` is the number of rows in `X` and `y`) positive semidefinite matrix representing the structured covariance among samples (rows) of `y`. Not all optional arguments to the original `susie` function is supported.
+
+## Example
 
 ### Simulate data
 
-We use one replicate of the Block setting in Section 3.1 of the paper:
-$n=p=1000$, 100 independent blocks of size 10, and within-block correlation
-0.7. Each design column is drawn independently from $N(0, \Sigma)$, then
-centered and scaled. Ten randomly selected predictors have $N(0,1)$ effects.
-The response is $y=X\beta+g+\epsilon$, where $g \sim N(0,4\Sigma)$ and
-$\epsilon \sim N(0,I)$ are independent of each other and of the design.
-The true covariance is supplied to susieLMM; the structured component accounts
-for 80% of marginal residual variance.
+We recreate a simulation from Section 3.1 of the paper: $n=p=1000$, 100 independent blocks of size 10, and within-block correlation 0.7. Each column of `X` is drawn independently from $N(0, \Sigma)$. Ten causal predictors have $N(0,1)$ effects. The response is $y=X\beta+g+\epsilon$, where $g \sim N(0,4\Sigma)$ and $\epsilon \sim N(0,I)$ are independent. 
 
 ```R
 library(susieLMM)
@@ -58,7 +53,7 @@ y <- as.numeric(X %*% beta + g + rnorm(n, sd = sqrt(sigma2)))
 ### Fit susieLMM
 
 ```R
-fit <- susieLMM(X, y, Sigma, L = 20, verbose = FALSE)
+fit <- susieLMM(X, y, Sigma, L = 20) # The reported h2 is the estimated fraction of residual variance attributable to the structured component.
 summary(fit)
 susie_plot(fit$model, y = "PIP", b = beta, main = "susieLMM")
 ```
@@ -75,10 +70,7 @@ susie_plot(fit_susie, y = "PIP", b = beta, main = "Ordinary SuSiE")
 
 ![Ordinary SuSiE PIPs for the block-covariance simulation](man/figures/susie.png)
 
-Red points indicate simulated causal predictors. We can evaluate the credible
-sets using the known truth: a false set contains no causal predictor, and a
-missed causal predictor appears in none of the returned sets. These counts
-are computed from the fits and can vary with package versions.
+Red points indicate simulated causal predictors. Circle dots represent inclusion in a credible sets. We can summarize its result as follows:
 
 ```R
 cs_summary <- function(model, causal) {
@@ -94,7 +86,12 @@ rbind(
   susieLMM = cs_summary(fit$model, causal),
   SuSiE = cs_summary(fit_susie, causal)
 )
+#          credible_sets false_sets missed_causal
+# susieLMM             6          0             4
+# SuSiE                9          3             4
 ```
+
+Thus, ordinary SuSiE included 3 false positives, and susieLMM eliminated them. Both methods missed 4 causal predictors.  
 
 ## Notebooks
 
