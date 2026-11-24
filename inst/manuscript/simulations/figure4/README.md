@@ -22,20 +22,18 @@ outer convergence flag; its final output is retained in the figure.
 
 ## Replot without saved fits
 
-The completed run has a 160-row aggregate snapshot used by the current figure.
+`summary.csv` is the 160-row aggregate snapshot used by the current figure.
 It contains method/condition means, standard deviations and ribbon limits;
 it contains no individual fit records. The current snapshot and PDF come from
 `/cv/scratch/u/chub9/susielmm/figure4_shrinkage_20261001/`, using
 `Figure4_summary.csv` and `figures/Figure4.pdf`. This rerun replaced only the
 susieLMM arm and verified ordinary-SuSiE replay in all 2000 conditions.
-The updated snapshot is kept outside Git. The older tracked `summary.csv`
-contains true-covariance results and is not used for this figure.
 Ribbons show mean plus or minus one standard deviation, bounded by [0, 1].
 From the repository root, inside a Slurm allocation with the project R
 module loaded, run:
 
 ```sh
-FIGURE4_SUMMARY=/cv/scratch/u/chub9/susielmm/figure4_shrinkage_20261001/Figure4_summary.csv \
+FIGURE4_SUMMARY=inst/manuscript/simulations/figure4/summary.csv \
   Rscript inst/manuscript/simulations/fig4.R
 ```
 

@@ -23,6 +23,7 @@
 \author[1,*]{Benjamin B. Chu}
 \author[1]{Meena Subramaniam}
 \author[1]{Sandra Melo Carlos}
+\author[1]{Shiqi Xie}
 \author[1]{William F.\ Forrest}
 \author[1,*]{Jake Yeung}
 
@@ -313,6 +314,23 @@ for $\sigma_g^2\in\{0.1,1,4,10\}$. Data generation used the true $\bSigma$. For 
 
 Ordinary SuSiE and SuSiE-ash converged for all 100 replicates. All 2000 estimated-covariance susieLMM fits produced outputs with converged inner fits; one reached the outer-iteration limit (replicate 80, $n=1000$, $\sigma_g^2=0.1$). We retained its final output and used all 100 replicates in the susieLMM summaries. SuSiE-inf failed to converge within 5000 iterations for at least one condition in 15 replicate seeds. All conditions from those seeds were omitted from the SuSiE-inf summaries, leaving 85 paired replicates for that method; the other three methods were summarized over all 100 replicates.
 
+\subsection{Simulations with mis-specified covariances}
+
+To assess the robustness of susieLMM to mis-specified covariance $\bSigma$, we repeat the simulation in Figure \ref{fig:power_vs_fdr}, but we supplied susieLMM with
+\begin{align*}
+    \widehat{\bSigma} = (1-\kappa)\bSigma_{\mathrm{true}} +\kappa \bP\bSigma_{\mathrm{true}}\bP^\top, \quad \kappa\in\{0,0.25,0.5,0.75,1\},
+\end{align*}
+where $\bP$ is a permutation matrix that re-orders the rows/columns of $\bSigma_{\mathrm{true}}.$
+
+The result is presented in Figure \ref{fig:covariance_misspecified}. When $\kappa \le 0.5$, the empirical FDR remained well-calibrated for all $\sigma_g^2$ values. At the strongest background variance $\sigma_g^2=10$, and $\kappa = 0.75$, only the AR1 model showed a inflated empirical FDR of 8.4\%. However when $\kappa = 1.0$, the empirical FDR became 54.3\% for block, 8.1\% for ER, and 27.4\% for AR1. Thus, susieLMM tolerated partial covariance misspecification, but severe misspecification substantially inflated empirical FDR. We note, however, that even in the case of complete mis-specification ($\kappa=1$), susieLMM's empirical FDR remains broadly comparable to that of ordinary SuSiE.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.98\linewidth]{figures/covariance_misspecification.pdf}
+    \caption{\textbf{Sensitivity of susieLMM to covariance misspecification.} Power and empirical FDR are shown across four covariance structures with increasing levels of mismatch ($\kappa$ ranges from correctly specified (0.0) to fully permuted covariance (1.0)). Points represent means over 100 paired replicates and ribbons show ±1 standard deviation.}
+    \label{fig:covariance_misspecified}
+\end{figure}
+
 \section{Covariance Estimation in cross-dataset perturb-seq analysis}\label{sec:sigma_estimation_in_gwps}
 
 To run susieLMM on cross-dataset perturb-seq applications, the inputs are
@@ -403,7 +421,7 @@ The Jost CRISPRi titration data \cite{jost2020titrating} contained 19,587 cells 
 
 For PC-SuSiE, we centered each gene across the training NTCs without scaling its variance and removed the top 30 PCs from each query response. Note the reference dictionary was not PC-projected, and no additional gene-wise control-mean subtraction was applied to the normalized responses. All methods used \texttt{standardize=FALSE}. The fits used \texttt{susieR} 0.16.6 and \texttt{susieLMM} 0.0.18.
 
-We matched cell and fingerprint identities across methods and compared the maximum PIP for each cell. Figure \ref{fig:gwps}A shows Gaussian kernel density estimates based on all 2110 maxima per method, with bandwidth 0.02 and reflection at zero and one. Mean maximum PIP was 0.311 for SuSiE, 0.210 for susieLMM, and 0.226 for PC-SuSiE. The numbers of NTCs with at least one credible set were 236 (11.2\%), 129 (6.1\%), and 150 (7.1\%), respectively. These comparisons are descriptive.
+We matched cell and fingerprint identities across methods and compared the maximum PIP for each cell. Figure \ref{fig:gwps}A shows Gaussian kernel density estimates based on all 2110 maxima per method, with bandwidth 0.02 and reflection at zero and one. Mean maximum PIP was 0.312 for SuSiE, 0.210 for susieLMM, and 0.227 for PC-SuSiE. The numbers of NTCs with at least one credible set were 236 (11.2\%), 129 (6.1\%), and 150 (7.1\%), respectively. These comparisons are descriptive.
 
 For the positive-cell comparison, we used the 14,025 cells whose perturbed gene was present in the reference dictionary. The covariance matrix and PC loadings were estimated from all 2110 NTCs. For each cell, we ranked reference fingerprints by PIP and recorded whether the perturbed gene appeared among the top $K$ candidates. Figure \ref{fig:gwps}B averages this indicator across cells for $K=1,\ldots,200$.
 
@@ -427,7 +445,7 @@ susieLMM predicted 273 drug pairs, 152 of which were annotation-positive, giving
 
 \subsection{Previously highlighted drug--fingerprint associations}
 
-We also examined five drug--fingerprint associations highlighted in the RNA Fingerprinting analysis \cite{grabski2025mapping}: Dasatinib, Bosutinib, and Nilotinib with \textit{BCR}; Flavopiridol with \textit{CDK9}; and GSK-LSD1 with \textit{KDM1A}. We used the same SuSiE and susieLMM fits as in the primary comparison (Figure \ref{fig:chemical_5drugs}).
+We also examined five drug--fingerprint associations highlighted in the RNA Fingerprinting analysis \cite{grabski2026mapping}: Dasatinib, Bosutinib, and Nilotinib with \textit{BCR}; Flavopiridol with \textit{CDK9}; and GSK-LSD1 with \textit{KDM1A}. We used the same SuSiE and susieLMM fits as in the primary comparison (Figure \ref{fig:chemical_5drugs}).
 
 For Flavopiridol, both methods assigned \textit{CDK9} PIPs near one at 10 and 100 nM, but below 0.003 at the higher doses. For Nilotinib, \textit{BCR} PIP was near one under both methods at 1000 nM, but susieLMM assigned lower PIPs at 100 and 10,000 nM (0.061 and 0.003, respectively). Some other associations differed between methods: the \textit{BCR} PIPs for Dasatinib at 10,000 nM were 0.987 for SuSiE and 0.052 for susieLMM, and those for Bosutinib at 10 nM were 0.969 and 0.008. For GSK-LSD1, \textit{KDM1A} PIP remained below 0.10 at every dose under both methods.
 

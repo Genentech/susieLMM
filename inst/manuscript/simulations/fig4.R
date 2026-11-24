@@ -340,6 +340,8 @@ figure <- ggplot(
   labs(x = "Sample size (n)", y = NULL, color = NULL, fill = NULL, shape = NULL) +
   theme_bw(base_size = 16) +
   theme(strip.background = element_blank(), strip.placement = "outside",
+        strip.text.y.left = element_text(face = "bold", size = 17, angle = 90),
+        axis.text.y = element_text(size = 15.5),
         axis.text.x = element_text(angle = 45, hjust = 1),
         legend.position = "bottom", panel.grid.minor = element_blank())
 

@@ -1,0 +1,122 @@
+[
+  {
+    "file": "inputs/figure1/edge_weights.csv",
+    "source": "/cv/scratch/u/chub9/susielmm/figure1_fivepanel_20261023/revision4/inputs/edge_weights.csv",
+    "source_sha256": "e1bb4c802e432e1b7b83f8402fcaf6b23f056e58cdc1667cab0c1e9700538429"
+  },
+  {
+    "file": "inputs/figure1/adopted_Figure1.pdf",
+    "source": "/cv/scratch/u/chub9/susielmm/figure1_fivepanel_20261023/revision4/inputs/adopted_Figure1.pdf",
+    "source_sha256": "550ae0d3993bb25dbe18798fbf98051e19d9cb9fb36a5e409d246187b13bfb00"
+  },
+  {
+    "file": "inputs/figure1/heatmap/settings.dcf",
+    "source": "/cv/scratch/u/chub9/susielmm/figure1_fivepanel_20261023/revision4/heatmap/inputs/settings.dcf",
+    "source_sha256": "e1ed18fe91a74732b7216ea9db9ee3e71fe88b712c60654932e0e8bc14e1aac5"
+  },
+  {
+    "file": "inputs/figure1/heatmap/manifest.csv",
+    "source": "/cv/scratch/u/chub9/susielmm/figure1_fivepanel_20261023/revision4/heatmap/inputs/manifest.csv",
+    "source_sha256": "5acfc6702e1c2953b6697a4a840bd0874fb98dd56758fe305f7ea0bccacfa1a4"
+  },
+  {
+    "file": "inputs/figure1/heatmap/provenance.json",
+    "source": "/cv/scratch/u/chub9/susielmm/figure1_fivepanel_20261023/revision4/heatmap/inputs/provenance.json",
+    "source_sha256": "9e0f7114c9d48ba79dcc94037ec6cbab6163e209090a3b850e384133d609abeb"
+  },
+  {
+    "file": "inputs/figure1/heatmap/gene_order.csv",
+    "source": "/cv/scratch/u/chub9/susielmm/figure1_fivepanel_20261023/revision4/heatmap/inputs/gene_order.csv",
+    "source_sha256": "f3c9a5a85f9314c500354825d39238797bc612ce93ffb620f5a807e4268ae631"
+  },
+  {
+    "file": "inputs/figure1/heatmap/modules.csv",
+    "source": "/cv/scratch/u/chub9/susielmm/figure1_fivepanel_20261023/revision4/heatmap/inputs/modules.csv",
+    "source_sha256": "96561897ea1695d2dd9a287837834fb9ec215a5e2324a0d1e1fccf9a7bda97aa"
+  },
+  {
+    "file": "inputs/figure1/heatmap/correlations.csv",
+    "source": "/cv/scratch/u/chub9/susielmm/figure1_fivepanel_20261023/revision4/heatmap/inputs/correlations.csv",
+    "source_sha256": "c8a80833489273aeb4d5404532ecc0fe9b5ea213ebf5236888f1d94bc75fc549"
+  },
+  {
+    "file": "figure1_panels.R",
+    "source": "/cv/scratch/u/chub9/susielmm/figure1_fivepanel_20261023/revision4/code/panels.R",
+    "source_sha256": "69cb73d7a0a168e9625bdff68226e87a1aa6b054b77ee061bb935eb96b8d518a"
+  },
+  {
+    "file": "figure1_helpers.R",
+    "source": "/cv/scratch/u/chub9/susielmm/figure1_fivepanel_20261023/revision4/code/helpers.R",
+    "source_sha256": "c91ac91491700618e2ce321328c91809ead37fcbf0009dc0eddd1514a919644b"
+  },
+  {
+    "file": "Figure1.tex",
+    "source": "/cv/scratch/u/chub9/susielmm/figure1_fivepanel_20261023/revision4/code/Figure1_fivepanel.tex",
+    "source_sha256": "730202642b623ad07f64e2d5086f99ff449a99cb5f6520fa189ee69309adaf48"
+  },
+  {
+    "file": "figure1_heatmap.R",
+    "source": "/cv/scratch/u/chub9/susielmm/figure1_fivepanel_20261023/revision4/heatmap/render.R",
+    "source_sha256": "aa61143a0be7095525f93c6907d0a102eaf03fd5e7c596f49c4d6b5b13fb079c"
+  },
+  {
+    "file": "inputs/figure2/Identity_module.csv",
+    "source": "/cv/scratch/u/chub9/susielmm/figure2_labels_20261124/inputs/Identity_module.csv",
+    "source_sha256": "53cae8b01a9a120bb09eda92eddd13dd0162903e568a70c531005ca753ede52e"
+  },
+  {
+    "file": "inputs/figure2/Block_module.csv",
+    "source": "/cv/scratch/u/chub9/susielmm/figure2_labels_20261124/inputs/Block_module.csv",
+    "source_sha256": "644eae9b56d64cc8b29f65ce3ec8057206e511b31a8b081472708ee549a13b2e"
+  },
+  {
+    "file": "inputs/figure2/ER_module.csv",
+    "source": "/cv/scratch/u/chub9/susielmm/figure2_labels_20261124/inputs/ER_module.csv",
+    "source_sha256": "7e29f29df3c1fdae9d8c6abb09f9c44c2c9329d52e8152c9911fd93f31947b60"
+  },
+  {
+    "file": "inputs/figure2/AR1_module.csv",
+    "source": "/cv/scratch/u/chub9/susielmm/figure2_labels_20261124/inputs/AR1_module.csv",
+    "source_sha256": "db99e1c863acc8a47a09a765c0871e24f787c05bf1e4ec478265be47637712be"
+  },
+  {
+    "file": "inputs/figure3/summary.csv",
+    "source": "/cv/home/chub9/R/dev/susielmm/inst/manuscript/simulations/results/figure3_pc_susie_30/summary.csv",
+    "source_sha256": "fbc95a26285ead75298f0168b6703839bfa1cb871963fe88dd8e3daec8282dcb"
+  },
+  {
+    "file": "inputs/figure5/maximum_pip_density.csv",
+    "source": "/cv/scratch/u/chub9/susielmm/jost_unstandardized_20261001/summary/maximum_pip_density.csv",
+    "source_sha256": "2402dc9e14b79d172ebf4337c1890a9b40c6aa5032e5c0e9e992ae71caf2e08b"
+  },
+  {
+    "file": "inputs/figure5/top_k_accuracy.csv",
+    "source": "/cv/scratch/u/chub9/susielmm/jost_unstandardized_20261001/summary/top_k_accuracy.csv",
+    "source_sha256": "f2ddb5d3bab93951e30ee8b5da431bd5b0f5ae54d0230cd021db54231a572fc6"
+  },
+  {
+    "file": "figure5.R",
+    "source": "/cv/scratch/u/chub9/susielmm/figure_labels_20261111/code/figure5.R",
+    "source_sha256": "a9d990eae5d78df91fab2559c0e9fe65eb83b3412bcec2a8c447ad3ce122b1d8"
+  },
+  {
+    "file": "inputs/figure6/summary/target_retrieval.csv",
+    "source": "/cv/home/chub9/R/dev/susielmm/inst/manuscript/real_data_examples/figure6_revision/covariance_figure/summary/target_retrieval.csv",
+    "source_sha256": "42e64430e8d95b2393401af9c72718b8f42c7e41bd5aed4495b9dc25f7212730"
+  },
+  {
+    "file": "inputs/figure6/summary/descriptive_outcomes_by_dose.csv",
+    "source": "/cv/home/chub9/R/dev/susielmm/inst/manuscript/real_data_examples/figure6_revision/covariance_figure/summary/descriptive_outcomes_by_dose.csv",
+    "source_sha256": "1642537c643b04c4e2d1bb84a2ae5579c2527772c8138fe6d30bf2d907df210e"
+  },
+  {
+    "file": "inputs/figure6/summary/descriptive_recurrent_genes.csv",
+    "source": "/cv/home/chub9/R/dev/susielmm/inst/manuscript/real_data_examples/figure6_revision/covariance_figure/summary/descriptive_recurrent_genes.csv",
+    "source_sha256": "6c5441516ac9162c233820aaf1a77dadf8f2781c95920d0e232f0170e6fc6ace"
+  },
+  {
+    "file": "inputs/figure6/summary/provenance.json",
+    "source": "/cv/home/chub9/R/dev/susielmm/inst/manuscript/real_data_examples/figure6_revision/covariance_figure/summary/provenance.json",
+    "source_sha256": "5f1f0211bc4c41707edf786a9683afc2def10582edb4f604aec20d4a30b879f1"
+  }
+]

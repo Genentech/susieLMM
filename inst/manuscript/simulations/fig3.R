@@ -156,7 +156,7 @@ figure <- ggplot(
   scale_fill_manual(values = method_colors, drop = FALSE) +
   scale_shape_manual(values = method_shapes, drop = FALSE) +
   labs(
-    x = expression(sigma[g]^2),
+    x = expression("structured variance (" * sigma[g]^2 * ")"),
     y = NULL,
     color = NULL,
     fill = NULL,

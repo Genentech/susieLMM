@@ -5,8 +5,8 @@ All three panels now use `lmm_mean_covariance`, not `lmm_mean`. The new
 aggregates and source hash are in `covariance_figure/summary/`; the earlier
 correlation aggregates remain in `summary/`. No regression was refitted.
 The following caption describes the rebuilt figure. The manuscript prose
-and its embedded caption still describe the earlier correlation analysis
-and require a coordinated revision before the next manuscript build.
+and embedded caption now describe the covariance analysis; the 2026-09-30
+revision explicitly explains the drug-pair evaluation rationale.
 
 **Covariance-based susieLMM returns fewer predicted drug-pair relationships
 with higher observed precision and slightly lower recall than RNA
@@ -16,7 +16,9 @@ removes 30 control PCs, and RNA Fingerprinting uses its default pipeline.
 susieLMM receives a shrinkage covariance estimate from DMSO controls,
 normalized by its mean diagonal to retain relative gene variances.
 **A:** Drug-pair precision and recall, pooling credible-set genes across
-doses and using shared target annotations as the reference. The dashed line
+doses and using shared target annotations as the reference. These metrics
+measure drug-pair annotation concordance, not direct-target identification.
+The dashed line
 shows the proportion of pairs sharing an annotated target (979/17,578,
 5.6%). **B:** SuSiE–susieLMM outcomes at each dose, expressed as fractions
 of all 188 compounds, with counts above bars. Conditions with no discovery

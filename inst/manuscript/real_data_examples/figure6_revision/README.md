@@ -21,7 +21,8 @@ allocation, use `Rscript plot_three_panel.R covariance_figure ../../figures`.
 The correlation-based aggregates in `summary/` and five-drug supplementary
 figure are retained. `plot_five_drugs.R` renders that earlier analysis
 separately. `FIGURE6_CAPTION.md` supplies the covariance figure caption;
-`main.tex` and `supp.tex` have not yet been revised to adopt the new figure.
+`main.tex` and `supp.tex` describe the adopted covariance comparison.
+The current plotting aggregates are also frozen in `../../render/inputs/figure6/`.
 
 ## Reproduce the analyses
 

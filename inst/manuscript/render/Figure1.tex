@@ -1,0 +1,17 @@
+\documentclass[border=0pt]{standalone}
+\usepackage{graphicx,tikz,helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{ink}{HTML}{192A38}
+\begin{document}
+\begin{tikzpicture}[x=1in,y=-1in,every node/.style={inner sep=0pt,outer sep=0pt}]
+\path[use as bounding box] (0,0) rectangle (18.4,17.9);
+\node[anchor=north west] at (.10,.05) {\includegraphics[width=7.2in]{panels/panel_A.pdf}};
+\node[anchor=north west] at (.10,5.20) {\includegraphics[width=7.2in]{panels/panel_C.pdf}};
+\node[anchor=north west] at (7.435294,.08) {\includegraphics[trim=72bp 0bp 0bp 0bp,clip,width=10.164706in]{panels/heatmap/combined_module_cellcycle_heatmap.pdf}};
+\node[anchor=west,text=ink,font=\fontsize{32}{34}\selectfont\bfseries] at (6.80,.32) {B};
+\node[anchor=north west] at (.10,10.65) {\includegraphics[trim=273.6bp 0bp 360bp 0bp,clip,width=9in]{inputs/adopted_Figure1.pdf}};
+\node[anchor=north west] at (9.30,10.65) {\includegraphics[trim=633.6bp 0bp 0bp 0bp,clip,width=9in]{inputs/adopted_Figure1.pdf}};
+\node[anchor=west,text=ink,font=\fontsize{32}{34}\selectfont\bfseries] at (.21,11.00) {D};
+\node[anchor=west,text=ink,font=\fontsize{32}{34}\selectfont\bfseries] at (9.41,11.00) {E};
+\end{tikzpicture}
+\end{document}

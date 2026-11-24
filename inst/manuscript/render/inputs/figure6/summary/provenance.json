@@ -1,0 +1,8 @@
+{
+  "source_mappings": "/cv/scratch/u/chub9/susielmm/figure6_revision_20260911/covariance_comparison/summary/mappings.csv",
+  "source_sha256": "de7719bb1d47fbcae66dae33ed81ec55b25c14f6babb5cb19e36307267ec8d8e",
+  "lmm_method": "lmm_mean_covariance",
+  "slurm_job_id": "22535303",
+  "covariance": "DMSO cov.shrink estimate divided by its mean diagonal",
+  "checks": "Recomputed all four precision/recall endpoints; matched saved counts; recomputed dose outcomes and gene counts; verified all BAP1/SUDS3 assignments have HDAC annotations; matched comparator gene counts."
+}

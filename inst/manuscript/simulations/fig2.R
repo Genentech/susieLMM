@@ -2,7 +2,7 @@
 
 # Reproduce manuscript Figure 2 from its checked-in 100-replicate summary.
 
-suppressPackageStartupMessages(library(ggplot2))
+suppressPackageStartupMessages({library(ggplot2); library(grid); library(gtable)})
 
 script_argument <- grep("^--file=", commandArgs(), value = TRUE)
 if (length(script_argument) != 1L) {
@@ -135,7 +135,7 @@ figure <- ggplot(
     "susieLMM" = 8
   )) +
   labs(
-    x = expression(sigma[g]^2), y = NULL,
+    x = expression("structured variance (" * sigma[g]^2 * ")"), y = NULL,
     color = NULL, fill = NULL, shape = NULL
   ) +
   theme_bw(base_size = 17) +
@@ -158,14 +158,55 @@ figure <- ggplot(
     shape = guide_legend(nrow = 1, byrow = TRUE)
   )
 
-output_file <- file.path(
-  repo_root, "inst", "manuscript", "figures", "Figure2.pdf"
-)
-png_file <- file.path(
-  repo_root, "inst", "manuscript", "figures", "Figure2.png"
-)
-dir.create(dirname(output_file), recursive = TRUE, showWarnings = FALSE)
-ggsave(output_file, figure, width = 15.5, height = 7.2)
-ggsave(png_file, figure, width = 15.5, height = 7.2, dpi = 180)
-message("Wrote ", normalizePath(output_file))
-message("Wrote ", normalizePath(png_file))
+
+original_figure <- figure
+figure <- figure + facet_grid(metric ~ arch, switch = "y", scales = "free_y",
+  labeller = labeller(arch = c(Identity = "Identity", Block = "Block",
+                              ER = "Erdos-Renyi", AR1 = "Autoregressive")))
+figure <- figure + labs(x = expression("structured variance (" * sigma[g]^2 * ")"))
+# These ten-gene matrices are replicate 1's first module (seed 1), frozen
+# from figure2/worker.R. The simulation is not rerun during rendering.
+cartoon_dir <- file.path(simulation_dir, '../render/inputs/figure2')
+blocks <- setNames(lapply(architectures, function(a) {
+  m <- unname(as.matrix(read.csv(file.path(cartoon_dir, paste0(a, '_module.csv')))))
+  stopifnot(identical(dim(m), c(10L,10L)), isTRUE(all.equal(m,t(m))),
+            all(diag(m)==1), min(eigen(m,symmetric=TRUE)$values)>0)
+  m
+}), architectures)
+# Keep native ggplot layers and numerical coordinates completely unchanged.
+g <- ggplotGrob(figure)
+panels <- g$layout[grepl('^panel-', g$layout$name),]
+cols <- sort(unique(panels$l))
+strip_bottom <- max(g$layout$b[grepl('^strip-t',g$layout$name)])
+g <- gtable_add_rows(g, unit(2.00,'in'), pos=strip_bottom)
+cartoon_row <- strip_bottom+1L
+palette <- colorRampPalette(c('#285B96','#FFFFFF','#B6363B'))(201)
+for (i in seq_along(architectures)) {
+  m <- blocks[[i]]
+  tile <- expand.grid(col=1:10,row=1:10)
+  tile$value <- m[cbind(tile$row,tile$col)]
+  fills <- palette[pmax(1L,pmin(201L,round((tile$value+1)*100)+1L))]
+  square <- gTree(children=gList(
+    rectGrob(x=(tile$col-.5)/10,y=1-(tile$row-.5)/10,
+             width=.1,height=.1,gp=gpar(fill=fills,col='#E0E0E0',lwd=.3)),
+    rectGrob(gp=gpar(fill=NA,col='#555555',lwd=.7))
+  ), vp=viewport(x=.5,y=.5,width=unit(1.80,'in'),height=unit(1.80,'in')))
+  cartoon <- grobTree(square)
+  g <- gtable_add_grob(g, cartoon,t=cartoon_row,l=cols[i],clip='off',name=paste0('cartoon-',i))
+}
+# Keep only one shared color legend; construction details belong in the caption.
+header <- grobTree(
+  textGrob('Correlation',x=.5,y=.94,gp=gpar(fontsize=12,col='#444444')),
+  rectGrob(x=.5,y=seq(.16,.84,length.out=201),width=unit(.14,'in'),height=.68/200,
+           gp=gpar(fill=palette,col=NA)),
+  textGrob(c('-1','0','1'),x=unit(.5,'npc')+unit(.14,'in'),y=c(.16,.5,.84),
+           just='left',gp=gpar(fontsize=11)))
+g <- gtable_add_grob(g, header,t=cartoon_row,l=cols[2],r=cols[3],clip='off',name='covariance-legend')
+# Equality audit of all original layer data; cartoons are independent grid grobs.
+stopifnot(identical(ggplot_build(original_figure)$data,ggplot_build(figure)$data))
+args <- commandArgs(trailingOnly=TRUE)
+output_dir <- if (length(args)) args[1] else file.path(simulation_dir, '../figures')
+dir.create(output_dir, recursive=TRUE, showWarnings=FALSE)
+ggsave(file.path(output_dir,'Figure2.pdf'),g,width=15.5,height=9.2,device=cairo_pdf)
+ggsave(file.path(output_dir,'Figure2.png'),g,width=15.5,height=9.2,dpi=150,bg='white')
+message('Figure 2: four methods and all original plot layers retained.')

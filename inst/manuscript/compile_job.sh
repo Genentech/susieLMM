@@ -10,7 +10,7 @@
 #SBATCH --output=/cv/home/chub9/scripts/joblogs/susielmm-manuscript-%j.out
 set -euo pipefail
 module load CEDAR/2024.04 R/cedar_r4.5_bioc3.22-release
-repo_dir="${SUSIELMM_REPO_DIR:-/cv/home/chub9/R/dev/susielmm}"
+repo_dir="${SUSIELMM_REPO_DIR:-${SLURM_SUBMIT_DIR:-$PWD}}"
 build_dir="/cv/scratch/u/chub9/susielmm/manuscript_build/tex_build_$SLURM_JOB_ID"
 mkdir -p "$build_dir"
 cp "$repo_dir/inst/manuscript/main.tex" "$repo_dir/inst/manuscript/supp.tex" \

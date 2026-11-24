@@ -69,7 +69,7 @@ fig <- ggplot(d,aes(x=x,y=mean,color=method,fill=method,shape=method,group=metho
   scale_x_continuous(breaks=seq_along(x_values),labels=as.character(x_values))+
   scale_y_continuous(breaks=function(lim) if(max(lim)<=0.3) seq(0,.25,.05) else seq(0,1,.25))+
   scale_color_manual(values=colors)+scale_fill_manual(values=colors)+scale_shape_manual(values=shapes)+
-  labs(x=if(figure_num==2L) expression(sigma[g]^2) else "Sample size (n)",y=NULL,color=NULL,fill=NULL,shape=NULL)+
+  labs(x=if(figure_num==2L) expression("structured variance (" * sigma[g]^2 * ")") else "Sample size (n)",y=NULL,color=NULL,fill=NULL,shape=NULL)+
   theme_bw(base_size=17)+theme(strip.background=element_blank(),strip.placement="outside",
     strip.text=element_text(face="bold",size=17),axis.title.x=element_text(face="bold",size=18),
     axis.text=element_text(size=15.5),axis.text.x=element_text(angle=if(figure_num==4L) 45 else 0,
