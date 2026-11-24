@@ -106,6 +106,7 @@ basic example from the repository root:
 
 ```R
 rmarkdown::render("vignettes/getting-started.rmd")
+rmarkdown::render("vignettes/attribute.rmd")
 ```
 
 Manuscript sources and reproduction workflows are in `inst/manuscript/` in

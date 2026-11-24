@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.susieLMM.R
 \name{plot.susieLMM}
 \alias{plot.susieLMM}
-\title{Plot ELBO convergence for a susieLMM model}
+\title{Plot ELBO convergence for susieLMM and mvSusieLMM models}
 \usage{
 \method{plot}{susieLMM}(x, ...)
 }
@@ -16,5 +16,5 @@ A plot showing the ELBO at each iteration.
 }
 \description{
 Plots the true Evidence Lower Bound (ELBO) across outer iterations
-to diagnose the convergence of the Variational EM algorithm.
+to diagnose convergence of the alternating SuSiE and variance-component updates.
 }

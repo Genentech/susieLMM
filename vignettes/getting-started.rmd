@@ -48,6 +48,7 @@ diag(Sigma) <- 1
 # Each column is an independent N(0, Sigma) draw before standardization.
 X <- t(mvrnorm(p, mu = rep(0, n), Sigma = Sigma))
 X <- scale(X)
+colnames(X) <- paste0("X", seq_len(p))
 
 causal <- sample(seq_len(p), k)
 beta <- numeric(p)
@@ -81,16 +82,58 @@ The summary reports estimated variance components and credible sets. A
 credible set groups predictors that could explain an effect; its members are
 alternatives, rather than a list of independently established effects.
 
+## Check convergence
+
+`plot(fit)` shows the evidence lower bound (ELBO) across the outer fitting
+iterations, which alternate SuSiE fitting with variance-component updates.
+A curve that levels off helps assess whether the optimization has stabilized.
+
+```{r plot-elbo}
+plot(fit)
+```
+
 ## Inspect variable selection
 
 The inner SuSiE fit is stored in `fit$model`. Its posterior inclusion
-probabilities (PIPs) summarize support for each predictor.
+probabilities (PIPs) summarize support for each predictor. Extract them with
+`fit$model$pip`: this vector follows the column order of `X`, with one
+probability per predictor. The table below shows the 15 largest PIPs.
 
 ```{r pips}
 pip <- fit$model$pip
 top <- head(order(pip, decreasing = TRUE), 15)
-data.frame(variable = top, pip = pip[top], simulated_causal = beta[top] != 0)
+data.frame(variable = colnames(X)[top], pip = pip[top],
+           simulated_causal = beta[top] != 0)
+```
 
+Extract the returned credible sets with `fit$model$sets$cs`. This is a named
+list of integer vectors: each vector contains the column indices of `X`
+belonging to one credible set. Use those indices to retrieve predictor names
+and their PIPs.
+
+```{r extract-credible-sets}
+cs <- fit$model$sets$cs
+cs
+
+# Predictor names in each credible set.
+cs_variables <- lapply(cs, function(index) colnames(X)[index])
+cs_variables
+
+# A table of members and their PIPs for each credible set.
+cs_members <- lapply(cs, function(index) {
+  data.frame(variable = colnames(X)[index], pip = pip[index])
+})
+cs_members
+```
+
+If no credible sets pass the model's coverage and purity criteria, `cs` is
+`NULL` and the extracted lists are empty. A credible set represents alternative
+predictors for one effect; membership does not mean that every member has a
+high individual PIP. PIPs and credible-set membership answer different questions.
+
+Plot the PIPs across all predictors:
+
+```{r plot-pips}
 susie_plot(fit$model, y = "PIP", b = beta, main = "susieLMM")
 ```
 
@@ -123,9 +166,16 @@ rbind(
 )
 ```
 
-## Coefficients and predictions
+## Extract results and make predictions
 
-`coef()` returns the intercept followed by the sparse regression coefficients.
+Three useful ways to extract results from the fitted model are:
+
+- `coef(fit)` returns the intercept followed by the sparse regression coefficients.
+- `fit$model$pip` returns one posterior inclusion probability (PIP) per column of `X`.
+- `fit$model$sets$cs` returns a named list of credible sets, each containing column
+  indices of `X`. Use `lapply(fit$model$sets$cs, function(i) colnames(X)[i])` to
+  retrieve their predictor names.
+
 Use `type = "fixed"` to predict the regression contribution from `X`.
 
 ```{r predictions}

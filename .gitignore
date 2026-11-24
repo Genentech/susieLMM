@@ -9,7 +9,6 @@ inst/extdata/sigma/*.rda
 inst/extdata/sigma/*.RData
 *.html
 *.Rproj
-*.html
 *cache
 *files
 inst/manuscript/simulations/*.pdf
