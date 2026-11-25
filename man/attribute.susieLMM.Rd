@@ -14,7 +14,8 @@
   top = 10,
   credible_sets_only = TRUE,
   posterior_average = TRUE,
-  include_opposing = TRUE
+  include_opposing = TRUE,
+  ...
 )
 }
 \arguments{
@@ -44,6 +45,8 @@ attribution rows over each effect's selected variables.}
 \item{include_opposing}{Whether to keep genes with negative signed
 contributions. If \code{FALSE}, only non-negative signed contributions are
 returned.}
+
+\item{...}{Reserved for additional arguments.}
 }
 \value{
 A data frame of class \code{susieLMM_attribution}.

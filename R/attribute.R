@@ -44,6 +44,7 @@ attribute <- function(fit, ...) {
 #' and variables when available.
 #' @param posterior_average Whether to add effect-level posterior-averaged
 #' attribution rows over each effect's selected variables.
+#' @param ... Reserved for additional arguments.
 #' @param include_opposing Whether to keep genes with negative signed
 #' contributions. If \code{FALSE}, only non-negative signed contributions are
 #' returned.
@@ -54,7 +55,7 @@ attribute.susieLMM <- function(fit, X = NULL, y = NULL, Sigma = NULL,
                                effects = NULL, variables = NULL, top = 10,
                                credible_sets_only = TRUE,
                                posterior_average = TRUE,
-                               include_opposing = TRUE) {
+                               include_opposing = TRUE, ...) {
   if (!inherits(fit, "susieLMM")) {
     stop("fit must be a susieLMM object.")
   }

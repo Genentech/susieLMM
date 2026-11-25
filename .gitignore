@@ -49,3 +49,7 @@ __pycache__/
 !/inst/manuscript/figures/chemical_covariance.pdf
 !/inst/manuscript/figures/chemical_5drugs.pdf
 !/inst/manuscript/figures/covariance_comparison_unshrunk.pdf
+
+/docs/
+/coverage/
+/cobertura.xml

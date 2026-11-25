@@ -1,13 +1,23 @@
 # susieLMM
 
+[Documentation](https://genentech.github.io/susieLMM/) ·
+[Package checks](https://github.com/Genentech/susieLMM/actions/workflows/R-CMD-check.yaml) ·
+[Coverage reports](https://github.com/Genentech/susieLMM/actions/workflows/test-coverage.yaml)
+
 This repo provides experimental code to extend [susieR](https://github.com/stephenslab/susieR) to settings where we don't have iid samples.
 
 ## Installation
 
-Git clone this repository. Then, within R, run
+The source repository currently requires access. Authorized collaborators can
+install it using their GitHub credentials:
+
+```r
+# install.packages("remotes")
+remotes::install_github("Genentech/susieLMM")
 ```
-devtools::install("susieLMM")
-```
+
+The [documentation website](https://genentech.github.io/susieLMM/) is public.
+The package is not yet available on CRAN.
 
 ## Usage
 
@@ -121,3 +131,27 @@ Within R, execute `devtools::test()` in the top level directory of this package
 1. Document functions via `devtools::document()`
 2. Ensure tests pass `devtools::test()`
 3. Users: update package via `devtools::install()`
+
+## Automated checks and documentation
+
+GitHub Actions runs package checks on Linux, macOS, and Windows, including
+R-devel and the previous R release on Linux. A separate coverage workflow
+records overall and per-file coverage in its job summary and uploads an HTML
+report and Cobertura XML as private workflow artifacts.
+
+The pkgdown workflow builds and deploys only the generated `docs/` directory to
+public GitHub Pages after pushes to `main`. The repository remains private.
+The site homepage is `pkgdown/index.md`; tutorials are in `vignettes/`.
+Manuscript materials are excluded from the package and the site.
+
+To preview locally, install `pkgdown` and run `pkgdown::build_site()`.
+To inspect coverage locally, install `covr` and run `covr::report()`.
+
+Codecov upload is optional: configure the repository's `CODECOV_TOKEN` secret
+for a private Codecov project to enable the upload step. Coverage measurement
+and downloadable reports work without this external service.
+
+The historical two-group simulation is retained as a descriptive benchmark in
+`.github/scripts/benchmark-two-group.R`. It is not a CI assertion of superiority
+over ordinary SuSiE; unit tests instead check mathematical invariants such as
+equivalent fits after jointly permuting observations and covariance.

@@ -17,3 +17,10 @@
 ^.vscode$
 ^inst/manuscript($|/)
 ^tmp($|/)
+^LICENSE\.md$
+^\.github$
+^_pkgdown\.yml$
+^pkgdown$
+^docs$
+^coverage$
+^codecov\.yml$
