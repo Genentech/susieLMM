@@ -9,6 +9,7 @@ permissions:
 env:
   GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
   R_KEEP_PKG_SOURCE: yes
+  NOT_CRAN: 'false'
   _R_CHECK_CRAN_INCOMING_: 'true'
   _R_CHECK_FORCE_SUGGESTS_: 'true'
   _R_CHECK_LIMIT_CORES_: 'true'
@@ -50,6 +51,7 @@ jobs:
     name: Full check (${{ matrix.config.os }}, R ${{ matrix.config.r }})
     needs: build
     runs-on: ${{ matrix.config.os }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -68,7 +70,7 @@ jobs:
       - name: Install PDF manual fonts and index builder
         run: |
           tlmgr update --self
-          tlmgr install inconsolata helvetic courier times makeindex
+          tlmgr install inconsolata helvetic times makeindex
       - name: Install HTML validator
         if: runner.os == 'Linux'
         run: |
