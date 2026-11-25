@@ -19,6 +19,21 @@ knitr::opts_chunk$set(
 )
 ```
 
+## Why attribute rows?
+
+This package was primarily developed to complement the [RNA Fingerprinting](https://github.com/satijalab/rna-fingerprinting) workflow. There, the rows of the design matrix `X` are measured genes,
+and its columns are expression fingerprints of genetic perturbations. The
+response `y` is a query expression profile, often from a chemical perturbation.
+The regression asks which genetic perturbations best explain, or represent, the chemical perturbation.
+
+However, even a strong chemical or genetic perturbation need not produce a detectable
+response in every gene. Many measured genes may carry little information
+about a particular match. It is likely that a small subset of genes carries most of the chemical/genetic perturbation signal. Thus, our row attribution feature asks given a selected fingerprint, **which genes made susieLMM think it was a match?**
+The purpose of `attribute()` is to help identify and prioritize that subset
+after fitting susieLMM. It shows whether a selected fingerprint is supported
+by a few genes or a broader expression program, and lets us inspect those
+genes directly. The examples below illustrate both kinds of support.
+
 ## Simulate data
 
 We simulate 2 causal signals which act on different rows:
@@ -115,6 +130,25 @@ Clearly, we can find the two causal variables.
 
 `susieLMM()` found two credible sets. Now we ask a narrower question: for each
 credible set, which genes contributed most to that selection?
+
+### How attribution works
+
+For each fitted single effect, `attribute()` subtracts the posterior mean
+contributions of the other effects from `y`, leaving a residual $r_l$ to
+explain. Using the same centering and scaling as the fitted model, it measures
+the agreement between fingerprint $x_j$ and this residual through the score
+$s_{lj} = x_j^T V^{-1} r_l$, where
+$V = \hat{\sigma}_g^2\Sigma + \hat{\sigma}^2 I$ is the fitted residual
+covariance. It then splits this score into gene-level contributions: for each
+gene, it averages the fingerprint value times the covariance-adjusted residual
+and the residual value times the covariance-adjusted fingerprint. These
+contributions sum exactly to $s_{lj}$. Their signs are aligned with the total
+score so that positive values support the match in its fitted direction and
+negative values oppose it. For a credible-set plot, these signed contributions
+are combined across fingerprints using their posterior weights. The plots
+and summaries rank genes by positive support and report their cumulative
+share, making it possible to identify a subset that accounts for most of the
+support without refitting the model.
 
 ```{r run-attribute}
 attr_lmm <- attribute(
@@ -284,9 +318,15 @@ Here, all variables within the same credible set looks like they have very simil
 
 ## Interpretation
 
-Attribution explains how the fitted model uses rows of the input data.
-It does not establish causal effects of individual rows or change the
-posterior inclusion probabilities and credible sets.
+The examples show why identifying a fingerprint is only part of the story:
+one match can be driven by a small group of genes, while another draws support
+from a much broader set. In an RNA Fingerprinting analysis, attribution helps
+us identify the expression changes behind each chemical--genetic perturbation
+match and prioritize genes or programs for biological follow-up. Each
+credible set has its own supporting genes; there need not be a single subset
+that explains every match.
+
+Attribution leaves the regression, PIPs, and credible sets unchanged.
 
 ## Session information
 
