@@ -22,6 +22,9 @@
 #' \code{interactive()}.
 #'
 #' @import susieR
+#' @importFrom graphics grid
+#' @importFrom stats coef optimize var
+#' @importFrom utils head tail
 #'
 #' @return A list of class "susieLMM" containing the following elements:
 #' \item{model}{The inner SuSiE model fit.}
@@ -41,6 +44,15 @@
 #' \item{beta}{The estimated fixed effects.}
 #' \item{history}{A data frame of the optimization history including sigma2,
 #' sigma_g2, h2, delta, and ELBO at each iteration.}
+#'
+#' @examples
+#' set.seed(1)
+#' X <- matrix(rnorm(40 * 10), 40, 10)
+#' Sigma <- 0.8 * diag(40) + 0.2
+#' y <- 2 * X[, 1] + rnorm(40)
+#' fit <- susieLMM(X, y, Sigma, L = 2, verbose = FALSE)
+#' head(fit$model$pip)
+#' predict(fit, X = X, type = "fixed")[1:5]
 #'
 #' @export
 susieLMM <- function(X, y, Sigma, 

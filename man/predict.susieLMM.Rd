@@ -4,10 +4,18 @@
 \alias{predict.susieLMM}
 \title{Get predictions from a susieLMM object}
 \usage{
-\method{predict}{susieLMM}(fit, X, y = NULL, Sigma = NULL, type = c("response", "fixed"))
+\method{predict}{susieLMM}(
+  object,
+  X,
+  y = NULL,
+  Sigma = NULL,
+  type = c("response", "fixed"),
+  ...,
+  fit = object
+)
 }
 \arguments{
-\item{fit}{The object (a list) returned by susieLMM.}
+\item{object}{The object (a list) returned by susieLMM.}
 
 \item{X}{The new design matrix.}
 
@@ -17,6 +25,10 @@
 
 \item{type}{"response" returns fixed + random effects (BLUP).
 "fixed" returns only fixed effects (X * beta). Defaults to "response".}
+
+\item{...}{Reserved for additional arguments.}
+
+\item{fit}{Alias for \code{object} for direct calls to this method.}
 }
 \value{
 A numeric vector of predictions.

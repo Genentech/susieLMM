@@ -1,16 +1,26 @@
 Package: susieLMM
-Title: Fitting SuSiE sparse linear regression on non-iid samples
+Title: Sparse Linear Mixed Models with the Sum of Single Effects
 Version: 0.0.18
 Authors@R: 
-    person("Benajmin", "Chu", , "chu.benjamin@gene.com", role = c("aut", "cre"))
-Description: Fits SuSiE sparse linear regression models for non-iid samples.
-License: MIT + file LICENSE.txt
+    person("Benjamin", "Chu", , "chu.benjamin@gene.com", role = c("aut", "cre"))
+Description: Fits sparse linear mixed models using the Sum of Single Effects
+    (SuSiE) framework with a supplied covariance matrix for correlated
+    observations. Estimates sparse regression effects and variance components,
+    and provides posterior inclusion probabilities, credible sets, predictions,
+    and row-level attribution diagnostics.
+License: MIT + file LICENSE
+URL: https://genentech.github.io/susieLMM/, https://github.com/Genentech/susieLMM
+BugReports: https://github.com/Genentech/susieLMM/issues
 Imports:
+    graphics,
+    stats,
+    utils,
     susieR
 Suggests:
     MASS,
     testthat,
-    stats
+    knitr,
+    rmarkdown
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3

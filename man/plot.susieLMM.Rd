@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.susieLMM.R
 \name{plot.susieLMM}
 \alias{plot.susieLMM}
-\title{Plot ELBO convergence for susieLMM and mvSusieLMM models}
+\title{Plot ELBO convergence for susieLMM models}
 \usage{
 \method{plot}{susieLMM}(x, ...)
 }

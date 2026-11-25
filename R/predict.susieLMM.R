@@ -4,7 +4,9 @@
 #' For "fixed" effects, only `X` is required. 
 #' For "response" (BLUPs), `y` and `Sigma` must also be provided to compute the random effects.
 #'
-#' @param fit The object (a list) returned by susieLMM.
+#' @param object The object (a list) returned by susieLMM.
+#' @param ... Reserved for additional arguments.
+#' @param fit Alias for \code{object} for direct calls to this method.
 #' @param X The new design matrix.
 #' @param y The response vector (required only for type = "response").
 #' @param Sigma The covariance matrix (required only for type = "response").
@@ -13,7 +15,8 @@
 #'
 #' @return A numeric vector of predictions.
 #' @export
-predict.susieLMM <- function(fit, X, y = NULL, Sigma = NULL, type = c("response", "fixed")) {
+predict.susieLMM <- function(object, X, y = NULL, Sigma = NULL,
+                             type = c("response", "fixed"), ..., fit = object) {
   
   type <- match.arg(type)
   

@@ -79,3 +79,13 @@ sigma_g2, h2, delta, and ELBO at each iteration.}
 \description{
 SuSiE for handling non-iid samples
 }
+\examples{
+set.seed(1)
+X <- matrix(rnorm(40 * 10), 40, 10)
+Sigma <- 0.8 * diag(40) + 0.2
+y <- 2 * X[, 1] + rnorm(40)
+fit <- susieLMM(X, y, Sigma, L = 2, verbose = FALSE)
+head(fit$model$pip)
+predict(fit, X = X, type = "fixed")[1:5]
+
+}

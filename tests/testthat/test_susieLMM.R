@@ -199,7 +199,9 @@ test_that("identity fallback forwards prior_weights to ordinary SuSiE", {
     verbose = FALSE
   )
 
-  expect_equal(fit_weighted$model$pip, fit_direct$pip, tolerance = 1e-10)
+  # Explicit centering in the fallback and internal centering in SuSiE
+  # can differ slightly across BLAS implementations; compare absolute PIP error.
+  expect_lt(max(abs(fit_weighted$model$pip - fit_direct$pip)), 1e-8)
   expect_equal(fit_weighted$model$sets$cs, fit_direct$sets$cs)
   expect_equal(fit_weighted$model$pi, prior_weights / sum(prior_weights))
   expect_gt(fit_weighted$model$pi[cp[1]], fit_weighted$model$pi[cp[2]])
@@ -321,6 +323,8 @@ test_that("predict.susieLMM works for both fixed and response types", {
   pred_fixed <- predict(fit, data$X, type = "fixed")
   expect_equal(length(pred_fixed), length(data$y))
   expect_true(is.numeric(pred_fixed))
+  expect_equal(predict(object = fit, X = data$X, type = "fixed"), pred_fixed)
+  expect_equal(predict.susieLMM(fit = fit, X = data$X, type = "fixed"), pred_fixed)
   
   # Predict response (requires X, y, Sigma)
   pred_response <- predict(fit, data$X, data$y, data$Sigma, type = "response")

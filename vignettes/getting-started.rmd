@@ -88,7 +88,7 @@ alternatives, rather than a list of independently established effects.
 iterations, which alternate SuSiE fitting with variance-component updates.
 A curve that levels off helps assess whether the optimization has stabilized.
 
-```{r plot-elbo}
+```{r plot-elbo, fig.alt="Evidence lower bound across outer fitting iterations."}
 plot(fit)
 ```
 
@@ -133,14 +133,14 @@ high individual PIP. PIPs and credible-set membership answer different questions
 
 Plot the PIPs across all predictors:
 
-```{r plot-pips}
+```{r plot-pips, fig.alt="Posterior inclusion probabilities from susieLMM with simulated causal predictors marked."}
 susie_plot(fit$model, y = "PIP", b = beta, main = "susieLMM")
 ```
 
 Red points indicate the simulated causal predictors. For comparison, fit
 ordinary SuSiE to the same data:
 
-```{r ordinary-susie}
+```{r ordinary-susie, fig.alt="Posterior inclusion probabilities from ordinary SuSiE on the same simulated data."}
 fit_susie <- susie(X, y, L = 20)
 susie_plot(fit_susie, y = "PIP", b = beta, main = "Ordinary SuSiE")
 ```
@@ -189,14 +189,14 @@ random effect. It requires `y` and the corresponding `Sigma`. These fitted
 values use the observed responses and are not an out-of-sample prediction
 assessment.
 
-```{r fitted-values}
+```{r fitted-values, fig.alt="Observed responses versus fitted responses including the structured random effect."}
 fitted <- predict(fit, X = X, y = y, Sigma = Sigma, type = "response")
 plot(y, fitted, xlab = "Observed response", ylab = "Fitted response")
 abline(0, 1, col = "steelblue", lty = 2)
 ```
 
 For a tutorial on explaining individual selections, see
-[`attribute.rmd`](attribute.rmd).
+[Row-level attribution](attribute.html).
 
 ## Session information
 
