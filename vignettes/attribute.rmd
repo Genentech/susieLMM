@@ -105,7 +105,7 @@ susie_plot(
   fit_lmm$model,
   y = "PIP",
   b = beta,
-  main = "susieLMM: row-local effects at X1 and X201"
+  main = "can susieLMM find X1 and X201?"
 )
 ```
 
@@ -213,6 +213,36 @@ fit_dup <- susieLMM(
   final_max_iter = 200,
   verbose = FALSE
 )
+```
+
+First, visualize the PIPs and credible sets. Colored circles identify the
+credible sets; the legend reports each set's size (`C`) and minimum absolute
+within-set correlation (`R`).
+
+```{r plot-duplicated-columns-pips, fig.alt="Posterior inclusion probabilities with colors identifying the fitted credible sets among duplicated predictors.", fig.width=8, fig.height=4}
+susie_plot(
+  fit_dup$model,
+  y = "PIP",
+  add_legend = "topright",
+  main = "Does susieLMM group the duplicated columns?"
+)
+```
+
+Print the actual fitted memberships as well, so nearby points such as `X1`,
+`X11`, and `X21` are easy to check. These are extracted from the fitted model,
+not filled in from the expected groups.
+
+```{r duplicated-columns-membership}
+cs_dup <- fit_dup$model$sets$cs
+cs_membership <- data.frame(
+  credible_set = names(cs_dup),
+  size = lengths(cs_dup),
+  variables = vapply(cs_dup, function(j) {
+    paste(colnames(X_dup)[j], collapse = ", ")
+  }, character(1)),
+  row.names = NULL
+)
+knitr::kable(cs_membership)
 ```
 
 Now run attribution:
