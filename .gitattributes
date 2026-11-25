@@ -3,3 +3,6 @@
 *.sty linguist-detectable=false
 *.cls linguist-detectable=false
 *.sh linguist-detectable=false
+
+# Rendered vignette pages should not determine the package's language.
+vignettes/*.html linguist-generated=true
