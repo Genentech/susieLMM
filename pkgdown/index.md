@@ -61,7 +61,6 @@ for details and the full set of fitting controls.
 
 * [Functions](reference/index.html): model fitting, predictions, and diagnostics.
 * [Vignettes](articles/index.html): worked examples with simulated data.
-* [News](news/index.html): changes in each release.
 
 ## Support
 

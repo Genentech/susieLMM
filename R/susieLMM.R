@@ -1,8 +1,17 @@
 #' SuSiE for handling non-iid samples
 #' 
-#' @param X The design matrix.
-#' @param y The response vector.
-#' @param Sigma A positive semidefinite matrix. We recommend scaling it as
+#' @description
+#' For \code{n} observations and \code{p} predictors, supply an
+#' \code{n x p} design matrix \code{X}, a length-\code{n} response vector
+#' \code{y}, and an \code{n x n} covariance matrix \code{Sigma}.
+#'
+#' @param X An \code{n x p} numeric design matrix, with observations in rows
+#'   and predictors in columns.
+#' @param y A numeric response vector of length \code{n}, in the same
+#'   observation order as the rows of \code{X}.
+#' @param Sigma An \code{n x n} positive semidefinite covariance matrix.
+#'   Both axes must follow the observation order of \code{X} and \code{y}.
+#'   We recommend scaling it as
 #'   \code{Sigma / mean(diag(Sigma))}.
 #' @param method "ELBO" (recommended) or "profile". ELBO accounts for posterior uncertainty.
 #' @param L The number of latent factors.
