@@ -44,6 +44,29 @@ packaged file requires rebuilding and rechecking the candidate.
   method. R can generate the package citation from this metadata.
 - No NEWS page is added.
 
+## Validated candidate (2026-11-25)
+
+[Preflight run 45707999677](https://github.com/Genentech/susieLMM/actions/runs/45707999677)
+checks the package contents at commit `871e441`. All three full checks have
+zero errors, zero warnings, and only the expected "New submission" NOTE.
+PDF and HTML manuals pass, and all 166 test expectations pass on each platform.
+The standard five-platform/version CI matrix, coverage, and documentation build
+also pass for that commit. The later submission-note edits are excluded from
+the package.
+
+The selected `susieLMM_0.0.18.tar.gz` has SHA-256:
+
+```text
+51ff42f1167c598140993b75907de93bab7fe2110fb15745fa127d6ae245c078
+```
+
+Local copies of the candidate and reports are in the ignored `cran-preflight/`
+directory. `cran-comments.md` records the full check environments and results.
+The local macOS R 4.5.1 check also passed its tests, examples, and PDF manual
+with no errors or warnings; its additional NOTEs concerned an unavailable clock
+check and an old local HTML validator. Current Linux and Windows checks validate
+the HTML successfully.
+
 ## Before actual submission
 
 1. Confirm the final version, contributor credits, permission to distribute the
