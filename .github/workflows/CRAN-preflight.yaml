@@ -1,0 +1,95 @@
+name: CRAN-preflight
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+  R_KEEP_PKG_SOURCE: yes
+  _R_CHECK_CRAN_INCOMING_: 'true'
+  _R_CHECK_FORCE_SUGGESTS_: 'true'
+  _R_CHECK_LIMIT_CORES_: 'true'
+  OMP_NUM_THREADS: '2'
+  OPENBLAS_NUM_THREADS: '2'
+jobs:
+  build:
+    name: Build release tarball
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            any::pkgbuild
+            any::digest
+          needs: check
+      - name: Build and audit package contents
+        shell: Rscript {0}
+        run: |
+          dir.create("cran-preflight")
+          tarball <- pkgbuild::build(".", dest_path = "cran-preflight", quiet = FALSE)
+          files <- utils::untar(tarball, list = TRUE)
+          stopifnot(!any(grepl("/(README[.]md|cran-comments[.]md|[.]github|docs|pkgdown|vignettes|inst/manuscript|inst/extdata)(/|$)", files)))
+          writeLines(files, "cran-preflight/CONTENTS.txt")
+          writeLines(digest::digest(file = tarball, algo = "sha256"), "cran-preflight/SHA256.txt")
+          capture.output(sessionInfo(), file = "cran-preflight/build-session.txt")
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cran-source
+          path: cran-preflight/
+          retention-days: 90
+          if-no-files-found: error
+  check:
+    name: Full check (${{ matrix.config.os }}, R ${{ matrix.config.r }})
+    needs: build
+    runs-on: ${{ matrix.config.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - {os: ubuntu-latest, r: release}
+          - {os: ubuntu-latest, r: devel, http-user-agent: release}
+          - {os: windows-latest, r: devel, http-user-agent: release}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.config.r }}
+          http-user-agent: ${{ matrix.config.http-user-agent }}
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-tinytex@v2
+      - name: Install PDF manual fonts
+        run: |
+          tlmgr update --self
+          tlmgr install inconsolata helvetic courier times
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            any::rcmdcheck
+            any::digest
+          needs: check
+      - uses: actions/download-artifact@v8
+        with:
+          name: cran-source
+          path: cran-preflight/source
+      - name: Check exact tarball, including incoming checks and PDF manual
+        shell: Rscript {0}
+        run: |
+          tarball <- list.files("cran-preflight/source", pattern = "[.]tar[.]gz$", full.names = TRUE)
+          stopifnot(length(tarball) == 1L)
+          stopifnot(identical(digest::digest(file = tarball, algo = "sha256"), readLines("cran-preflight/source/SHA256.txt")))
+          capture.output(sessionInfo(), file = "cran-preflight/check-session.txt")
+          rcmdcheck::rcmdcheck(tarball, args = "--as-cran", check_dir = "cran-preflight/check", error_on = "warning")
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cran-check-${{ matrix.config.os }}-${{ matrix.config.r }}
+          path: cran-preflight/
+          retention-days: 90

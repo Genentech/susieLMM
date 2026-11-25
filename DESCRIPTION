@@ -2,15 +2,17 @@ Package: susieLMM
 Title: Sparse Linear Mixed Models with the Sum of Single Effects
 Version: 0.0.18
 Authors@R: 
-    person("Benjamin", "Chu", , "chu.benjamin@gene.com", role = c("aut", "cre"))
+    c(person("Benjamin", "Chu", , "chu.benjamin@gene.com", role = c("aut", "cre")),
+      person("Genentech, Inc.", role = "cph"))
 Description: Fits sparse linear mixed models using the Sum of Single Effects
-    (SuSiE) framework with a supplied covariance matrix for correlated
-    observations. Estimates sparse regression effects and variance components,
+    (SuSiE) framework of Wang et al. (2020) <doi:10.1111/rssb.12388> with a
+    supplied covariance matrix for correlated observations. Estimates sparse
+    regression effects and variance components,
     and provides posterior inclusion probabilities, credible sets, predictions,
     and row-level attribution diagnostics.
 License: MIT + file LICENSE
-URL: https://genentech.github.io/susieLMM/, https://github.com/Genentech/susieLMM
-BugReports: https://github.com/Genentech/susieLMM/issues
+URL: https://genentech.github.io/susieLMM/
+BugReports: https://genentech.github.io/susieLMM/#support
 Imports:
     graphics,
     stats,

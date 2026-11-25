@@ -64,5 +64,5 @@ for details and the full set of fitting controls.
 
 ## Support
 
-Repository collaborators can [report a bug](https://github.com/Genentech/susieLMM/issues).
-For access or other questions, contact [Benjamin Chu](mailto:chu.benjamin@gene.com).
+Report bugs or ask questions by emailing [Benjamin Chu](mailto:chu.benjamin@gene.com).
+Repository collaborators can also [open an issue](https://github.com/Genentech/susieLMM/issues).
