@@ -1,8 +1,8 @@
 # susieLMM
 
-[Documentation](https://genentech.github.io/susieLMM/) ·
-[Package checks](https://github.com/Genentech/susieLMM/actions/workflows/R-CMD-check.yaml) ·
-[Coverage reports](https://github.com/Genentech/susieLMM/actions/workflows/test-coverage.yaml)
+| **Documentation** | **Build Status** | **Code Coverage** |
+|:---:|:---:|:---:|
+| [![docs](https://genentech.github.io/susieLMM/badges/docs.svg)](https://genentech.github.io/susieLMM/) | [![build](https://genentech.github.io/susieLMM/badges/checks.svg)](https://github.com/Genentech/susieLMM/actions/workflows/R-CMD-check.yaml) | [![coverage](https://genentech.github.io/susieLMM/badges/coverage.svg)](https://github.com/Genentech/susieLMM/actions/workflows/test-coverage.yaml) |
 
 This repo provides experimental code to extend [susieR](https://github.com/stephenslab/susieR) to settings where we don't have iid samples.
 
@@ -21,9 +21,8 @@ The package is not yet available on CRAN.
 
 ## Usage
 
-This package exports one main function `susieLMM(X, y, Sigma, L=10)`. 
-
-Its usage mirrors the original [susie](https://stephenslab.github.io/susieR/reference/susie.html#ref-usage) function, with an extra input `Sigma`. Here `Sigma` should be an `n` by `n` (where `n` is the number of rows in `X` and `y`) positive semidefinite matrix representing the structured covariance among samples (rows) of `y`. Not all optional arguments to the original `susie` function is supported.
+Refer to the [online documentation](https://genentech.github.io/susieLMM/) for
+usage instructions, examples, and the function reference.
 
 ## Example
 
@@ -103,25 +102,6 @@ rbind(
 
 Thus, ordinary SuSiE included 3 false positives, and susieLMM eliminated them. Both methods missed 4 causal predictors.  
 
-## Notebooks
-
-- [Getting started](vignettes/getting-started.rmd): simulate correlated samples,
-  fit `susieLMM`, inspect PIPs and credible sets, and make predictions.
-- [Row-level attribution](vignettes/attribute.rmd): inspect which rows support
-  each selected effect, including an example with similar predictors.
-
-These notebooks are kept in the repository and are not built during package
-installation. With `susieLMM`, `MASS`, and `rmarkdown` installed, render the
-basic example from the repository root:
-
-```R
-rmarkdown::render("vignettes/getting-started.rmd")
-rmarkdown::render("vignettes/attribute.rmd")
-```
-
-Manuscript sources and reproduction workflows are in `inst/manuscript/` in
-the repository. They are excluded from the R source package and installation.
-
 ## Running tests
 
 Within R, execute `devtools::test()` in the top level directory of this package
@@ -131,27 +111,3 @@ Within R, execute `devtools::test()` in the top level directory of this package
 1. Document functions via `devtools::document()`
 2. Ensure tests pass `devtools::test()`
 3. Users: update package via `devtools::install()`
-
-## Automated checks and documentation
-
-GitHub Actions runs package checks on Linux, macOS, and Windows, including
-R-devel and the previous R release on Linux. A separate coverage workflow
-records overall and per-file coverage in its job summary and uploads an HTML
-report and Cobertura XML as private workflow artifacts.
-
-The pkgdown workflow builds and deploys only the generated `docs/` directory to
-public GitHub Pages after pushes to `main`. The repository remains private.
-The site homepage is `pkgdown/index.md`; tutorials are in `vignettes/`.
-Manuscript materials are excluded from the package and the site.
-
-To preview locally, install `pkgdown` and run `pkgdown::build_site()`.
-To inspect coverage locally, install `covr` and run `covr::report()`.
-
-Codecov upload is optional: configure the repository's `CODECOV_TOKEN` secret
-for a private Codecov project to enable the upload step. Coverage measurement
-and downloadable reports work without this external service.
-
-The historical two-group simulation is retained as a descriptive benchmark in
-`.github/scripts/benchmark-two-group.R`. It is not a CI assertion of superiority
-over ordinary SuSiE; unit tests instead check mathematical invariants such as
-equivalent fits after jointly permuting observations and covariance.

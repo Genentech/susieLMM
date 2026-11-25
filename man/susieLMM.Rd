@@ -22,11 +22,15 @@ susieLMM(
 )
 }
 \arguments{
-\item{X}{The design matrix.}
+\item{X}{An \code{n x p} numeric design matrix, with observations in rows
+and predictors in columns.}
 
-\item{y}{The response vector.}
+\item{y}{A numeric response vector of length \code{n}, in the same
+observation order as the rows of \code{X}.}
 
-\item{Sigma}{A positive semidefinite matrix. We recommend scaling it as
+\item{Sigma}{An \code{n x n} positive semidefinite covariance matrix.
+Both axes must follow the observation order of \code{X} and \code{y}.
+We recommend scaling it as
 \code{Sigma / mean(diag(Sigma))}.}
 
 \item{method}{"ELBO" (recommended) or "profile". ELBO accounts for posterior uncertainty.}
@@ -77,7 +81,9 @@ variance components are then not separately identifiable.}
 sigma_g2, h2, delta, and ELBO at each iteration.}
 }
 \description{
-SuSiE for handling non-iid samples
+For \code{n} observations and \code{p} predictors, supply an
+\code{n x p} design matrix \code{X}, a length-\code{n} response vector
+\code{y}, and an \code{n x n} covariance matrix \code{Sigma}.
 }
 \examples{
 set.seed(1)
