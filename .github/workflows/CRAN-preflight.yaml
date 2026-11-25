@@ -67,10 +67,14 @@ jobs:
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
       - uses: r-lib/actions/setup-tinytex@v2
-      - name: Install PDF manual fonts and index builder
+        env:
+          # Includes the PDF manual fonts and makeindex without incremental
+          # tlmgr installs, which can stall on Windows runners.
+          TINYTEX_INSTALLER: TinyTeX
+      - name: Verify PDF manual tools
+        shell: Rscript {0}
         run: |
-          tlmgr update --self
-          tlmgr install inconsolata helvetic times makeindex
+          stopifnot(all(nzchar(Sys.which(c("pdflatex", "makeindex")))))
       - name: Install HTML validator
         if: runner.os == 'Linux'
         run: |
