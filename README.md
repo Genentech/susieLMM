@@ -150,3 +150,8 @@ To inspect coverage locally, install `covr` and run `covr::report()`.
 Codecov upload is optional: configure the repository's `CODECOV_TOKEN` secret
 for a private Codecov project to enable the upload step. Coverage measurement
 and downloadable reports work without this external service.
+
+The historical two-group simulation is retained as a descriptive benchmark in
+`.github/scripts/benchmark-two-group.R`. It is not a CI assertion of superiority
+over ordinary SuSiE; unit tests instead check mathematical invariants such as
+equivalent fits after jointly permuting observations and covariance.

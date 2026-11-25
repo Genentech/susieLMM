@@ -251,53 +251,27 @@ test_that("The standardize option records the fitted column scales", {
   expect_false(identical(res_unscaled$X_scale, res_scaled$X_scale))
 })
 
-test_that("susieLMM perfectly recovers Figure 1 simulation (0 FP, 0 FN) while vanilla SuSiE fails", {
-  # Note: A 1000x1000 simulation takes a few seconds. 
-  # If you ever submit this package to CRAN, uncomment the next line so it doesn't timeout their servers.
-  # skip_on_cran() 
-  
+test_that("jointly permuting observations and covariance preserves the fit", {
   set.seed(42)
-  n <- 1000
-  p <- 1000
-  k <- 10 
-  
-  # 1. Simplified Sigma
-  group_ind <- c(rep(0, n/2), rep(1, n/2))
-  Sigma <- outer(group_ind, group_ind, "==") * 0.9
-  diag(Sigma) <- 1 
-  
-  # 2. Generate Confounded X and y
-  X <- matrix(rnorm(n * p), n, p) + (group_ind * 0.5) 
-  X <- scale(X)
-  
-  sigma_g_true <- 40
-  sigma_e_true <- 1
-  
-  z <- MASS::mvrnorm(n=1, mu=rep(0, n), Sigma = sigma_g_true * Sigma)
-  
-  causal_indices <- sample(1:p, k)
-  beta <- rep(0, p)
-  beta[causal_indices] <- rnorm(k, 0, 1)
-  
-  y <- as.numeric(X %*% beta + z + rnorm(n, sd = sqrt(sigma_e_true)))
-  is_causal <- beta != 0
-  
-  # 3. Run susieLMM
-  res_lmm <- susieLMM(X, y, Sigma, L=20)
-  pip_lmm <- res_lmm$model$pip
-  
-  fp_lmm <- sum(pip_lmm > 0.9 & !is_causal)
-  fn_lmm <- sum(pip_lmm < 0.9 & is_causal)
-  
-  # 4. Run Standard SuSiE
-  res_standard <- susieR::susie(X, y, L=20)
-  pip_std <- res_standard$pip
-  
-  fp_std <- sum(pip_std > 0.9 & !is_causal)
-  fn_std <- sum(pip_std < 0.9 & is_causal)
-  
-  expect_true(fp_lmm < fp_std)
-  expect_true(fn_lmm <= fn_std)
+  n <- 60
+  p <- 12
+  groups <- rep(seq_len(3), each = n / 3)
+  Sigma <- 0.7 * outer(groups, groups, "==") + 0.3 * diag(n)
+  X <- matrix(rnorm(n * p), n, p)
+  y <- 2 * X[, 1] - 1.5 * X[, 5] +
+    as.vector(t(chol(Sigma)) %*% rnorm(n))
+  index <- sample.int(n)
+
+  fit <- susieLMM(X, y, Sigma, L = 3, verbose = FALSE)
+  permuted <- susieLMM(X[index, ], y[index], Sigma[index, index],
+                       L = 3, verbose = FALSE)
+
+  expect_equal(permuted$model$pip, fit$model$pip, tolerance = 1e-6)
+  expect_equal(permuted$beta, fit$beta, tolerance = 1e-6)
+  expect_equal(permuted$sigma2, fit$sigma2, tolerance = 1e-6)
+  expect_equal(permuted$sigma_g2, fit$sigma_g2, tolerance = 1e-6)
+  expect_equal(predict(permuted, X = X[index, ], type = "fixed"),
+               predict(fit, X = X, type = "fixed")[index], tolerance = 1e-6)
 })
 
 test_that("susieLMM catches non-PSD Sigma matrices", {
