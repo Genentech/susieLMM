@@ -4,5 +4,9 @@
 *.cls linguist-detectable=false
 *.sh linguist-detectable=false
 
+# Supporting analysis/CI scripts and HTML are not the R package implementation.
+*.py linguist-detectable=false
+*.html linguist-detectable=false
+
 # Rendered vignette pages should not determine the package's language.
 vignettes/*.html linguist-generated=true
