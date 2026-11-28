@@ -4,7 +4,17 @@
 |:---:|:---:|:---:|
 | [![docs](https://genentech.github.io/susieLMM/badges/docs.svg)](https://genentech.github.io/susieLMM/) | [![build](https://genentech.github.io/susieLMM/badges/checks.svg)](https://github.com/Genentech/susieLMM/actions/workflows/R-CMD-check.yaml) | [![coverage](https://genentech.github.io/susieLMM/badges/coverage.svg)](https://github.com/Genentech/susieLMM/actions/workflows/test-coverage.yaml) |
 
-This repo provides experimental code to extend [susieR](https://github.com/stephenslab/susieR) to settings where we don't have iid samples.
+Sparse regression with correlated observations using the **Sum of Single Effects linear mixed model**.
+
+susieLMM extends [SuSiE (susieR)](https://github.com/stephenslab/susieR) to observations with a supplied covariance structure. It fits
+
+$$
+y = X\beta + g + \epsilon, \qquad
+g \sim N(0, \sigma_g^2 \Sigma), \qquad
+\epsilon \sim N(0, \sigma^2 I),
+$$
+
+with independent random effects $g$ and noise $\epsilon$, and a sum-of-single-effects prior on $\beta$. The user provides the design matrix $X$, response vector $y$, and covariance structure $\Sigma$ among observations. The package estimates the sparse regression coefficients $\beta$ and the variance components $\sigma_g^2$ and $\sigma^2$.
 
 ## Installation
 
