@@ -24,16 +24,14 @@ inspect which observations contribute to a selection.
 
 ## Installation
 
-The documentation is public; the source repository currently requires access.
-Authorized collaborators can install the development version with:
+Install susieLMM from GitHub.
 
 ```r
 # install.packages("remotes")
 remotes::install_github("Genentech/susieLMM")
 ```
 
-Authenticate with GitHub using an account that has repository access. The package
-has not yet been released on CRAN.
+The package is not yet available on CRAN.
 
 ## Quick example
 
@@ -64,5 +62,5 @@ for details and the full set of fitting controls.
 
 ## Support
 
-Report bugs or ask questions by emailing [Benjamin Chu](mailto:chu.benjamin@gene.com).
-Repository collaborators can also [open an issue](https://github.com/Genentech/susieLMM/issues).
+To report a bug or ask a question, [open a GitHub issue](https://github.com/Genentech/susieLMM/issues)
+or [email Benjamin Chu](mailto:chu.benjamin@gene.com).

@@ -1,4 +1,4 @@
-# Keep detailed source coverage in private Actions artifacts.
+# Store detailed source coverage in Actions artifacts.
 dir.create("coverage", showWarnings = FALSE)
 cov <- covr::package_coverage(quiet = FALSE)
 print(cov)

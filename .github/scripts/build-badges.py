@@ -1,4 +1,4 @@
-"""Publish only aggregate CI status and coverage, never private source reports."""
+"""Publish aggregate CI status and coverage to the documentation site."""
 import html
 import json
 import os
@@ -53,7 +53,7 @@ def main():
     badge("checks.svg", "build", message, color)
 
     # Coverage represents the latest successful measurement on main. Detailed
-    # HTML/source coverage stays in the private artifact, not in the Pages site.
+    # The workflow stores the detailed HTML report in the coverage artifact.
     runs = github_json(f"{prefix}/test-coverage.yaml/runs?branch=main&event=push&status=success&per_page=1")["workflow_runs"]
     coverage = runs[0] if runs else None
     percentage = None

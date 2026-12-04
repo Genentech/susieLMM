@@ -1,6 +1,6 @@
 Package: susieLMM
 Title: Sparse Linear Mixed Models with the Sum of Single Effects
-Version: 0.0.18
+Version: 0.0.21
 Authors@R: 
     c(person("Benjamin", "Chu", , "chu.benjamin@gene.com", role = c("aut", "cre")),
       person("Genentech, Inc.", role = "cph"))

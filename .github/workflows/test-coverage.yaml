@@ -24,7 +24,7 @@ jobs:
           needs: coverage
       - name: Measure coverage
         run: Rscript .github/scripts/coverage.R
-      - name: Upload private coverage reports
+      - name: Upload coverage reports
         uses: actions/upload-artifact@v7
         with:
           name: coverage-report
