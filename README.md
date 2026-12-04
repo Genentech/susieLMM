@@ -18,15 +18,13 @@ with independent random effects $g$ and noise $\epsilon$, and a sum-of-single-ef
 
 ## Installation
 
-The source repository currently requires access. Authorized collaborators can
-install it using their GitHub credentials:
+Install susieLMM from GitHub.
 
 ```r
 # install.packages("remotes")
 remotes::install_github("Genentech/susieLMM")
 ```
 
-The [documentation website](https://genentech.github.io/susieLMM/) is public.
 The package is not yet available on CRAN.
 
 ## Usage

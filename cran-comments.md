@@ -1,6 +1,7 @@
 ## Submission
 
-This is the first CRAN submission of susieLMM (version 0.0.18).
+These notes record checks for the 0.0.18 candidate for the first CRAN submission.
+Update the results for the selected tarball before submission.
 
 The package extends the Sum of Single Effects framework to correlated
 observations using a supplied covariance matrix, with variance-component
@@ -33,10 +34,9 @@ There are no CRAN reverse dependencies because this is a new package.
 
 ## Package contents and support
 
-The documentation and support contact are publicly accessible at
-<https://genentech.github.io/susieLMM/>. The development repository is private.
-The source tarball does not require access to that repository; its dependencies
-are available from CRAN or included with R.
+Documentation and support information are available at
+<https://genentech.github.io/susieLMM/>. Package dependencies are available
+from CRAN or included with R.
 
 Website articles, the GitHub README, manuscript materials, and analysis data
 are excluded from the source package. Function documentation and a runnable
