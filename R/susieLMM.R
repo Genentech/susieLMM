@@ -17,7 +17,7 @@
 #' @param L The number of latent factors.
 #' @param prior_weights Optional prior inclusion probabilities for each column of X.
 #' @param standardize Whether to standardize the covariates to variance 1.
-#' @param tol The relative tolerance for the optimization convergence.
+#' @param tol The relative tolerance for convergence of the outer variance-component updates.
 #' @param max_outer_iter The maximum number of block updates.
 #' @param inner_max_iter The maximum number of IBSS iterations for each inner SuSiE update.
 #' @param final_max_iter The maximum number of IBSS iterations for the final SuSiE refit.
@@ -29,6 +29,12 @@
 #'   variables to summarize in the diagnostics.
 #' @param verbose Whether to print the outer optimization trace. Defaults to
 #' \code{interactive()}.
+#' @param optimizer_tol Positive finite scalar passed to \code{stats::optimize}
+#'   when optimizing the variance ratio \code{sigma_g2 / sigma2}. This controls
+#'   the precision of each scalar optimization, separately from the outer
+#'   convergence criterion \code{tol}. Defaults to \code{1e-6}. Use
+#'   \code{.Machine$double.eps^0.25} to recover the previous optimizer tolerance.
+#'   Unused when \code{Sigma} is numerically a scalar multiple of the identity.
 #'
 #' @import susieR
 #' @importFrom graphics grid
@@ -75,10 +81,15 @@ susieLMM <- function(X, y, Sigma,
                      final_max_iter = 100,
                      diagnostics = TRUE,
                      diagnostic_top_k = 20,
-                     verbose = interactive()) {
+                     verbose = interactive(),
+                     optimizer_tol = 1e-6) {
   # check dimension of X, y, Sigma match
   if (nrow(X) != length(y) || nrow(X) != nrow(Sigma) || nrow(Sigma) != ncol(Sigma)) {
     stop("Dimension of X, y, Sigma must match")
+  }
+  if (!is.numeric(optimizer_tol) || length(optimizer_tol) != 1L ||
+      !is.finite(optimizer_tol) || optimizer_tol <= 0) {
+    stop("optimizer_tol must be a positive finite numeric scalar.")
   }
   if (!is.null(prior_weights)) {
     if (!is.numeric(prior_weights) || length(prior_weights) != ncol(X)) {
@@ -276,7 +287,8 @@ susieLMM <- function(X, y, Sigma,
     # Optimization: Find optimal Delta
     # We bound delta to prevent explosion, though >0 is the main constraint
     opt_res <- optimize(neg_loglik_delta, interval = c(0, 1000000), 
-                        lambda = lambda, et_sq = et_sq, tau = tau, n = n)
+                        lambda = lambda, et_sq = et_sq, tau = tau, n = n,
+                        tol = optimizer_tol)
     delta_new <- opt_res$minimum
     
     # Recover Sigma2 from the closed form solution at delta_new

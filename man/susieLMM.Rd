@@ -18,7 +18,8 @@ susieLMM(
   final_max_iter = 100,
   diagnostics = TRUE,
   diagnostic_top_k = 20,
-  verbose = interactive()
+  verbose = interactive(),
+  optimizer_tol = 1e-06
 )
 }
 \arguments{
@@ -41,7 +42,7 @@ We recommend scaling it as
 
 \item{standardize}{Whether to standardize the covariates to variance 1.}
 
-\item{tol}{The relative tolerance for the optimization convergence.}
+\item{tol}{The relative tolerance for convergence of the outer variance-component updates.}
 
 \item{max_outer_iter}{The maximum number of block updates.}
 
@@ -59,6 +60,13 @@ variables to summarize in the diagnostics.}
 
 \item{verbose}{Whether to print the outer optimization trace. Defaults to
 \code{interactive()}.}
+
+\item{optimizer_tol}{Positive finite scalar passed to \code{stats::optimize}
+when optimizing the variance ratio \code{sigma_g2 / sigma2}. This controls
+the precision of each scalar optimization, separately from the outer
+convergence criterion \code{tol}. Defaults to \code{1e-6}. Use
+\code{.Machine$double.eps^0.25} to recover the previous optimizer tolerance.
+Unused when \code{Sigma} is numerically a scalar multiple of the identity.}
 }
 \value{
 A list of class "susieLMM" containing the following elements:
