@@ -1,6 +1,5 @@
 #!/usr/bin/env Rscript
 # Compose the adopted main figure from completed aggregate tables only.
-stopifnot(nzchar(Sys.getenv("SLURM_JOB_ID")))
 args <- commandArgs(TRUE); stopifnot(length(args) == 2L)
 suppressPackageStartupMessages({library(ggplot2);library(patchwork);library(ggrepel)})
 root<-args[1];figure_dir<-args[2]

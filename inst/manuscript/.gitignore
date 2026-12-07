@@ -6,6 +6,7 @@
 !/README.md
 !/bc_template.sty
 !/compile_job.sh
+!/build.sh
 !/main.tex
 !/real_data_examples/aggregate_jost_topk.R
 !/real_data_examples/chemical_pc_comparison/README.md
@@ -357,9 +358,11 @@
 !/render/inputs/figure3/summary.csv
 !/render/inputs/figure5/maximum_pip_density.csv
 !/render/inputs/figure5/top_k_accuracy.csv
+!/render/inputs/figure5/ntc_set_histogram.csv
 !/render/inputs/figure6/summary/descriptive_outcomes_by_dose.csv
 !/render/inputs/figure6/summary/descriptive_recurrent_genes.csv
 !/render/inputs/figure6/summary/provenance.json
 !/render/inputs/figure6/summary/target_retrieval.csv
 !/render/render_job.sh
+!/render/render.sh
 !/render/README.md

@@ -96,8 +96,8 @@
   },
   {
     "file": "figure5.R",
-    "source": "/cv/scratch/u/chub9/susielmm/figure_labels_20261111/code/figure5.R",
-    "source_sha256": "a9d990eae5d78df91fab2559c0e9fe65eb83b3412bcec2a8c447ad3ce122b1d8"
+    "source": "/cv/scratch/u/chub9/susielmm/figure5_ntc_20261201/grouped/code/figure5.R",
+    "source_sha256": "b5366f52fcddbc88c25175fd42953b88b60739695557dfda6864b2ac23e305be"
   },
   {
     "file": "inputs/figure6/summary/target_retrieval.csv",
@@ -118,5 +118,10 @@
     "file": "inputs/figure6/summary/provenance.json",
     "source": "/cv/home/chub9/R/dev/susielmm/inst/manuscript/real_data_examples/figure6_revision/covariance_figure/summary/provenance.json",
     "source_sha256": "5f1f0211bc4c41707edf786a9683afc2def10582edb4f604aec20d4a30b879f1"
+  },
+  {
+    "file": "inputs/figure5/ntc_set_histogram.csv",
+    "source": "/cv/scratch/u/chub9/susielmm/figure5_ntc_20261201/results/ntc_set_histogram.csv",
+    "source_sha256": "545afcc883615008583d129c4fc6a33ff11d96ecae084d5fedc6e8a53ca98103"
   }
 ]

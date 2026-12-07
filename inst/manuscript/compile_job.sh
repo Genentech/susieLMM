@@ -12,19 +12,5 @@ set -euo pipefail
 module load CEDAR/2024.04 R/cedar_r4.5_bioc3.22-release
 repo_dir="${SUSIELMM_REPO_DIR:-${SLURM_SUBMIT_DIR:-$PWD}}"
 build_dir="/cv/scratch/u/chub9/susielmm/manuscript_build/tex_build_$SLURM_JOB_ID"
-mkdir -p "$build_dir"
-cp "$repo_dir/inst/manuscript/main.tex" "$repo_dir/inst/manuscript/supp.tex" \
-   "$repo_dir/inst/manuscript/references.bib" "$repo_dir/inst/manuscript/bc_template.sty" "$build_dir/"
-ln -s "$repo_dir/inst/manuscript/figures" "$build_dir/figures"
-cd "$build_dir"
-pdflatex -interaction=nonstopmode -halt-on-error supp.tex > supp-pass1.txt
-bibtex supp > supp-bibtex.txt
-pdflatex -interaction=nonstopmode -halt-on-error main.tex > main-pass1.txt
-bibtex main > main-bibtex.txt
-pdflatex -interaction=nonstopmode -halt-on-error supp.tex > supp-pass2.txt
-pdflatex -interaction=nonstopmode -halt-on-error main.tex > main-pass2.txt
-pdflatex -interaction=nonstopmode -halt-on-error supp.tex > supp-pass3.txt
-pdflatex -interaction=nonstopmode -halt-on-error main.tex > main-pass3.txt
-cp main.pdf "$repo_dir/inst/manuscript/main.pdf"
-cp supp.pdf "$repo_dir/inst/manuscript/supp.pdf"
-printf 'Built manuscript and supplement in %s\n' "$build_dir"
+bash "$repo_dir/inst/manuscript/build.sh" "$build_dir"
+cp "$build_dir"/{main,supp}.pdf "$repo_dir/inst/manuscript/"

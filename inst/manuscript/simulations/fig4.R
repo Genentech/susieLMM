@@ -5,6 +5,7 @@
 suppressPackageStartupMessages({
   library(dplyr)
   library(ggplot2)
+  library(patchwork)
   library(tidyr)
 })
 
@@ -337,7 +338,7 @@ figure <- ggplot(
   scale_color_manual(values = c("#D55E00", "#E69F00", "#CC79A7", "#0072B2")) +
   scale_fill_manual(values = c("#D55E00", "#E69F00", "#CC79A7", "#0072B2")) +
   scale_shape_manual(values = c(16, 17, 15, 8)) +
-  labs(x = "Sample size (n)", y = NULL, color = NULL, fill = NULL, shape = NULL) +
+  labs(tag = "B", x = "Number of genes (n)", y = NULL, color = NULL, fill = NULL, shape = NULL) +
   theme_bw(base_size = 16) +
   theme(strip.background = element_blank(), strip.placement = "outside",
         strip.text.y.left = element_text(face = "bold", size = 17, angle = 90),
@@ -345,11 +346,70 @@ figure <- ggplot(
         axis.text.x = element_text(angle = 45, hjust = 1),
         legend.position = "bottom", panel.grid.minor = element_blank())
 
+# Exact covariance represented as vector rectangles: 1,000 genes.
+sizes <- c(400L,300L,100L,100L,50L,rep(10L,5))
+stopifnot(sum(sizes)==1000L)
+ends <- cumsum(sizes)/10
+rects <- data.frame(lo=c(0,head(ends,-1)),hi=ends,value='0.1')
+diagonal <- data.frame(lo=(0:999)/10,hi=(1:1000)/10,value='1')
+allrect <- rbind(rects,diagonal)
+colors <- c('0'='white','0.1'='#A9CFDF','1'='#005580')
+base <- ggplot(allrect) +
+  geom_rect(aes(xmin=lo,xmax=hi,ymin=lo,ymax=hi,fill=value),color=NA) +
+  scale_fill_manual(values=colors,limits=names(colors),drop=FALSE,name='Correlation') +
+  theme_bw(base_size=16) + theme(panel.grid=element_blank(),
+    legend.position='bottom',legend.key=element_rect(color='#AAAAAA'),
+    legend.key.size=grid::unit(.45,'cm'),plot.title=element_text(size=17,face='bold'),
+    plot.margin=margin(10,16,10,10))
+main <- base +
+  scale_x_continuous(breaks=c(0,40,70,100),expand=c(0,0),labels=function(x)paste0(x,'%')) +
+  scale_y_reverse(breaks=c(0,40,70,100),expand=c(0,0),labels=function(x)paste0(x,'%')) +
+  coord_fixed(xlim=c(0,100),ylim=c(100,0),expand=FALSE) +
+  labs(x='Genes (% of total)',y='Genes (% of total)',title='Generating covariance') +
+  annotate('rect',xmin=95,xmax=100,ymin=95,ymax=100,fill=NA,color='#B35B00',linewidth=.9) +
+  annotate('text',x=c(20,55,75,85,92.5),y=c(11,48,72.5,82.5,91.2),
+           label=c('40%','30%','10%','10%','5%'),size=c(4.5,4.5,3.1,3.1,2.5))
+zoom <- base +
+  scale_x_continuous(expand=c(0,0),breaks=NULL) +
+  scale_y_reverse(expand=c(0,0),breaks=NULL) +
+  coord_fixed(xlim=c(95,100),ylim=c(100,95),expand=FALSE) +
+  labs(x=NULL,y=NULL,title='Five smallest blocks') +
+  annotate('label',x=95.5:99.5,y=95.5:99.5,label='1%',size=2.5,
+           fill='white',linewidth=0,label.padding=grid::unit(.04,'lines')) +
+  theme(legend.position='none',plot.title=element_text(size=12,hjust=.5,face='plain'),
+        plot.margin=margin(2,2,2,2),panel.border=element_rect(color='#B35B00',linewidth=.9))
+
+# Anchor the inset and the connector in the same gene-percent coordinates.
+inset_left <- 56
+inset_right <- 86
+inset_top <- 8
+inset_bottom <- inset_top + (inset_right - inset_left)
+source_start <- tail(rects$lo, 5)[1]
+source_mid <- mean(c(source_start, 100))
+
+zoom$data <- subset(allrect, lo >= source_start)
+inset_table <- ggplotGrob(zoom)
+inset_panel <- inset_table$grobs[[which(inset_table$layout$name == "panel")]]
+inset_panel <- grid::grobTree(grid::editGrob(inset_panel, vp = grid::viewport(clip = "on")))
+panel_a <- main +
+  annotate("segment", x = inset_right, y = inset_bottom, xend = source_mid,
+           yend = source_start, colour = "#B35B00", linewidth = 0.5) +
+  annotation_custom(inset_panel, xmin = inset_left, xmax = inset_right,
+                    ymin = inset_top, ymax = inset_bottom) +
+  annotate("text", x = mean(c(inset_left, inset_right)), y = 3.2,
+           label = "Five smallest blocks", size = 12 / .pt) +
+  labs(tag = "A")
+
+stopifnot(source_start == 95, all(tail(rects$hi - rects$lo, 5) == 1))
+
+figure <- (panel_a | figure) + plot_layout(widths = c(1.15, 3.5)) +
+  plot_annotation() & theme(plot.tag = element_text(face = "bold", size = 22))
+
 dir.create(dirname(output_file), recursive = TRUE, showWarnings = FALSE)
-ggsave(output_file, figure, width = 15.5, height = 7.2)
+ggsave(output_file, figure, width = 20, height = 7.2)
 png_file <- sub("[.]pdf$", ".png", output_file, ignore.case = TRUE)
 if (!identical(png_file, output_file)) {
-  ggsave(png_file, figure, width = 15.5, height = 7.2, dpi = 180)
+  ggsave(png_file, figure, width = 20, height = 7.2, dpi = 180)
 }
 message("Wrote ", normalizePath(output_file))
 if (!identical(png_file, output_file)) {
