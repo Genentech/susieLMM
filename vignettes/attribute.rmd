@@ -316,6 +316,37 @@ plot(
 
 Here, all variables within the same credible set looks like they have very similar row-level attribution. 
 
+## Which genes support the dasatinib match in K562 cells?
+
+In the sci-Plex chemical perturbation screen, we matched the expression profile
+of K562 cells treated with 10 nM dasatinib to the Replogle genome-wide CRISPRi
+fingerprints. The fit returned three singleton credible sets, one each for
+`BCR`, `MED19`, and `EP400`. The `BCR` match is of particular interest because
+K562 cells carry the BCR–ABL1 fusion and dasatinib inhibits the fusion kinase.
+Which measured genes contributed most to the match with each knockdown?
+
+The figure and table show saved attribution results from susieLMM 0.0.18
+with susieR 0.14.2. You can inspect them without downloading the expression
+matrices or rerunning the screen.
+
+![Gene-level positive support for the BCR, MED19, and EP400 fingerprints. SLC25A37 and ALAS2 form the two largest peaks for BCR.](figures/dasatinib-10nm-attribution.png)
+
+For each fingerprint, we ranked the measured genes by positive support. The
+last two columns count how many genes it takes to reach each share of the total.
+
+| CRISPRi fingerprint | Top supporting gene (share) | Genes to reach 50% | Genes to reach 80% |
+|:-------------------|:----------------------------|-------------------:|-------------------:|
+| BCR                | SLC25A37 (23.6%)            |                  5 |                433 |
+| MED19              | GYPB (10.8%)                |                150 |                829 |
+| EP400              | SLC25A37 (18.8%)            |                 33 |                676 |
+
+For `BCR`, `SLC25A37` (a mitochondrial iron importer) and `ALAS2` (an enzyme in
+erythroid heme synthesis) together account for 45.9% of positive support.
+This points to an erythroid component
+of the expression match. `SLC25A37` also leads the `EP400` match, but that
+match draws half its support from 33 genes. Support for `MED19` is spread
+across still more genes, with the erythroid marker `GYPB` ranking first.
+
 ## Interpretation
 
 The examples show why identifying a fingerprint is only part of the story:
