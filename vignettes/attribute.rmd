@@ -329,9 +329,11 @@ The figure and table show saved attribution results from susieLMM 0.0.18
 with susieR 0.14.2. You can inspect them without downloading the expression
 matrices or rerunning the screen.
 
-Here, `fit_attr` is the dasatinib fit, `X` is the fingerprint matrix,
-`y_attr` is the treated expression profile, and `Sigma` is the row covariance
-matrix used in the fit.
+Here, `fit_attr` is the dasatinib fit, `X` is the fingerprint matrix, and
+`y_attr` is the treated expression profile. For this fit, we estimated `Sigma`
+by shrinking the gene–gene correlations across vehicle-treated K562 control
+cells from the same sci-Plex experiment that produced `y_attr`
+(see [our paper’s supplementary methods on query-side controls](https://github.com/Genentech/susieLMM/blob/0e1d6c944975f4feed39e7650f8b5619937d388e/inst/manuscript/supp.tex#L376-L388)).
 
 ```{r dasatinib-attribution, eval=FALSE}
 attr_dasatinib <- attribute(
@@ -362,10 +364,15 @@ last two columns count how many genes it takes to reach each share of the total.
 
 For `BCR`, `SLC25A37` (a mitochondrial iron importer) and `ALAS2` (an enzyme in
 erythroid heme synthesis) together account for 45.9% of positive support.
-This points to an erythroid component
-of the expression match. `SLC25A37` also leads the `EP400` match, but that
-match draws half its support from 33 genes. Support for `MED19` is spread
-across still more genes, with the erythroid marker `GYPB` ranking first.
+`SLC25A37` also leads the `EP400` match, and `ALAS2` appears among its top
+eight genes. This overlap suggests an erythroid component in both matches,
+consistent with the erythroid differentiation score for `EP400` knockdown
+in the reference screen ([Replogle et al., Figure 4D](https://doi.org/10.1016/j.cell.2022.05.013)).
+The `MED19` match draws half its support from 150 genes,
+with the erythroid markers `GYPB` and `GYPA` among its leading contributors.
+Row attribution lets us ask whether the genes supporting a selection form a
+recognizable biological program. Establishing that dasatinib acts through
+`EP400` or `MED19` would require independent evidence.
 
 <details>
 <summary>Show the top eight genes per fingerprint</summary>
