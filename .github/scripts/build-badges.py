@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 
 REPOSITORY = os.environ.get("GITHUB_REPOSITORY", "Genentech/susieLMM")
 OUTPUT = Path("docs/badges")
@@ -13,6 +14,21 @@ OUTPUT = Path("docs/badges")
 
 def github_json(endpoint):
     return json.loads(subprocess.check_output(["gh", "api", endpoint], text=True))
+
+
+def latest_run(workflow, filters=""):
+    endpoint = f"repos/{REPOSITORY}/actions/workflows/{workflow}.yaml/runs"
+    runs = github_json(f"{endpoint}?branch=main&event=push&per_page=1{filters}")["workflow_runs"]
+    return runs[0] if runs else None
+
+
+def wait_for_push_run(workflow, sha):
+    print(f"Waiting for {workflow} on {sha}", flush=True)
+    while True:
+        run = latest_run(workflow, f"&head_sha={sha}")
+        if run and run["status"] == "completed":
+            return run
+        time.sleep(30)
 
 
 def badge(filename, label, message, color):
@@ -38,10 +54,13 @@ def badge(filename, label, message, color):
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     badge("docs.svg", "docs", "latest", "#007ec6")
-    prefix = f"repos/{REPOSITORY}/actions/workflows"
-    # Display the current main-branch check, including failures and in-progress runs.
-    checks = github_json(f"{prefix}/R-CMD-check.yaml/runs?branch=main&event=push&per_page=1")["workflow_runs"]
-    check = checks[0] if checks else None
+    if os.environ.get("GITHUB_EVENT_NAME") == "push":
+        sha = os.environ["GITHUB_SHA"]
+        check = wait_for_push_run("R-CMD-check", sha)
+        coverage = wait_for_push_run("test-coverage", sha)
+    else:
+        check = latest_run("R-CMD-check")
+        coverage = None
     if not check:
         message, color = "not run", "#9f9f9f"
     elif check["status"] != "completed":
@@ -52,10 +71,9 @@ def main():
         message, color = check["conclusion"] or "unknown", "#e05d44"
     badge("checks.svg", "build", message, color)
 
-    # Coverage represents the latest successful measurement on main. Detailed
-    # The workflow stores the detailed HTML report in the coverage artifact.
-    runs = github_json(f"{prefix}/test-coverage.yaml/runs?branch=main&event=push&status=success&per_page=1")["workflow_runs"]
-    coverage = runs[0] if runs else None
+    # Keep the last successful measurement if this commit's coverage run failed.
+    if not coverage or coverage["conclusion"] != "success":
+        coverage = latest_run("test-coverage", "&status=success")
     percentage = None
     if coverage:
         with tempfile.TemporaryDirectory(prefix="susielmm-badge-") as directory:
