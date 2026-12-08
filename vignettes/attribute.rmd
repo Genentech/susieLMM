@@ -329,6 +329,26 @@ The figure and table show saved attribution results from susieLMM 0.0.18
 with susieR 0.14.2. You can inspect them without downloading the expression
 matrices or rerunning the screen.
 
+Here, `fit_attr` is the dasatinib fit, `X` is the fingerprint matrix,
+`y_attr` is the treated expression profile, and `Sigma` is the row covariance
+matrix used in the fit.
+
+```{r dasatinib-attribution, eval=FALSE}
+attr_dasatinib <- attribute(
+  fit_attr,
+  X = X,
+  y = y_attr,
+  Sigma = Sigma,
+  posterior_average = FALSE
+)
+plot(
+  attr_dasatinib,
+  label_top = 6,
+  main = "Dasatinib (10 nM): genes supporting each susieLMM credible set"
+)
+summary(attr_dasatinib, top = 8)
+```
+
 ![Gene-level positive support for the BCR, MED19, and EP400 fingerprints. SLC25A37 and ALAS2 form the two largest peaks for BCR.](figures/dasatinib-10nm-attribution.png)
 
 For each fingerprint, we ranked the measured genes by positive support. The
@@ -346,6 +366,55 @@ This points to an erythroid component
 of the expression match. `SLC25A37` also leads the `EP400` match, but that
 match draws half its support from 33 genes. Support for `MED19` is spread
 across still more genes, with the erythroid marker `GYPB` ranking first.
+
+<details>
+<summary>Show the top eight genes per fingerprint</summary>
+
+```text
+Summary of susieLMM Attribution
+================================
+
+Effect 1, variable BCR [580] | alpha: 1 | score: 0.8963
+Top 5 genes explain >50% of positive support; top 433 genes explain >80%.
+Top supporting genes:
+  rowname row_index support_fraction cumulative_support
+ SLC25A37      3213      0.236463887          0.2364639
+    ALAS2      7568      0.222663484          0.4591274
+     HBG2      4049      0.025373942          0.4845013
+    BLVRB      6823      0.013449126          0.4979504
+    TMOD1      3548      0.007789121          0.5057396
+     NARF      6369      0.007251742          0.5129913
+     APOE      6858      0.007221903          0.5202132
+    CPED1      3084      0.007078367          0.5272916
+
+Effect 2, variable MED19 [1287] | alpha: 1 | score: 0.5289
+Top 150 genes explain >50% of positive support; top 829 genes explain >80%.
+Top supporting genes:
+ rowname row_index support_fraction cumulative_support
+    GYPB      2011       0.10797768          0.1079777
+     KEL      3133       0.01801320          0.1259909
+    HBG1      4048       0.01362430          0.1396152
+    GYPA      2012       0.01264440          0.1522596
+   ALAS2      7568       0.01240202          0.1646616
+     CPQ      3343       0.01216811          0.1768297
+    GYPE      2010       0.01028738          0.1871171
+  TANGO2      7319       0.01014232          0.1972594
+
+Effect 4, variable EP400 [114] | alpha: 0.9993 | score: 0.4042
+Top 33 genes explain >50% of positive support; top 676 genes explain >80%.
+Top supporting genes:
+  rowname row_index support_fraction cumulative_support
+ SLC25A37      3213      0.188212632          0.1882126
+    BLVRB      6823      0.068602814          0.2568154
+     HBG1      4048      0.046493423          0.3033089
+    HEMGN      3553      0.032308307          0.3356172
+    ALAS2      7568      0.025789485          0.3614067
+     HBA1      5529      0.020930666          0.3823373
+     CR1L       703      0.012146152          0.3944835
+      KEL      3133      0.007682463          0.4021659
+```
+
+</details>
 
 ## Interpretation
 
