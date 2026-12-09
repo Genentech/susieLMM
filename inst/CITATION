@@ -1,0 +1,18 @@
+bibentry(
+  bibtype = "Article",
+  title = "{susieLMM} improves statistical power and reduces false positives in RNA fingerprinting",
+  author = c(
+    person(c("Benjamin", "B."), "Chu"),
+    person("Meena", "Subramaniam"),
+    person(c("Sandra", "Melo"), "Carlos"),
+    person("Shiqi", "Xie"),
+    person(c("William", "F."), "Forrest"),
+    person("Jake", "Yeung")
+  ),
+  journal = "bioRxiv",
+  year = "2026",
+  doi = "10.64898/2026.12.07.772064",
+  url = "https://www.biorxiv.org/content/10.64898/2026.12.07.772064v1",
+  note = "Preprint",
+  header = "If you use susieLMM, please cite:"
+)
