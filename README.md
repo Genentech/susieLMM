@@ -125,4 +125,4 @@ Within R, execute `devtools::test()` in the top level directory of this package
 
 If you use `susieLMM`, please cite:
 
-Chu, B. B., Subramaniam, M., Carlos, S. M., Xie, S., Forrest, W. F., & Yeung, J. (2026). *susieLMM* improves statistical power and reduces false positives in RNA fingerprinting. *bioRxiv*. https://doi.org
+Chu, B. B., Subramaniam, M., Carlos, S. M., Xie, S., Forrest, W. F., & Yeung, J. (2026). *susieLMM* improves statistical power and reduces false positives in RNA fingerprinting. *bioRxiv*. https://www.biorxiv.org/content/10.64898/2026.12.07.772064v1
