@@ -119,3 +119,10 @@ Within R, execute `devtools::test()` in the top level directory of this package
 1. Document functions via `devtools::document()`
 2. Ensure tests pass `devtools::test()`
 3. Users: update package via `devtools::install()`
+
+
+## Citation
+
+If you use `susieLMM`, please cite:
+
+Chu, B. B., Subramaniam, M., Carlos, S. M., Xie, S., Forrest, W. F., & Yeung, J. (2026). *susieLMM* improves statistical power and reduces false positives in RNA fingerprinting. *bioRxiv*. https://doi.org
