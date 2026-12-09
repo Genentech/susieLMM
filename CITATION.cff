@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: susieLMM
+message: "If you use this software, please cite the preprint below."
+type: software
+authors:
+  - family-names: Chu
+    given-names: Benjamin B.
+preferred-citation:
+  type: article
+  title: "susieLMM improves statistical power and reduces false positives in RNA fingerprinting"
+  authors:
+    - family-names: Chu
+      given-names: Benjamin B.
+    - family-names: Subramaniam
+      given-names: M.
+    - family-names: Carlos
+      given-names: S. M.
+    - family-names: Xie
+      given-names: S.
+    - family-names: Forrest
+      given-names: William F.
+    - family-names: Yeung
+      given-names: J.
+  journal: bioRxiv
+  year: 2026
+  doi: 10.64898/2026.12.07.772064
+  url: https://www.biorxiv.org/content/10.64898/2026.12.07.772064v1
