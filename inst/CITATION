@@ -12,7 +12,6 @@ bibentry(
   journal = "bioRxiv",
   year = "2026",
   doi = "10.64898/2026.12.07.772064",
-  url = "https://www.biorxiv.org/content/10.64898/2026.12.07.772064v1",
   note = "Preprint",
   header = "If you use susieLMM, please cite:"
 )

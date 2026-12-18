@@ -31,49 +31,38 @@ file changes.
 
 ## Packaging decisions
 
-- DESCRIPTION links to public documentation and an email-based support section.
-- The GitHub README contains badges and links to Actions workflows. The source
-  tarball excludes the README.
-- Tutorials remain public website articles. Function help and a runnable fitting
-  example are included in the package; a bundled vignette is optional.
-- Manuscripts, analysis data, CI configuration, website outputs, and submission
-  notes are excluded. The build job checks these exclusions.
-- Authors@R credits Benjamin Chu as author/maintainer and Genentech, Inc. as
-  copyright holder, matching LICENSE. The Description cites the original SuSiE
-  method. R can generate the package citation from this metadata.
-- No NEWS page is added.
+- DESCRIPTION links to the package website and GitHub Issues. It cites the
+  original SuSiE method and the susieLMM preprint.
+- GitHub reads `CITATION.cff` from the repository. The source archive excludes
+  that file and includes `inst/CITATION` so `citation("susieLMM")` returns the
+  preprint with its DOI. The preflight build checks both paths.
+- The archive includes function help and a runnable example. Tutorials remain
+  on the website. The build excludes the README, manuscript, analysis data,
+  CI configuration, website outputs, and submission notes.
+- Authors@R credits Benjamin Chu as author and maintainer and Genentech, Inc.
+  as copyright holder, matching LICENSE.
 
-## Validated candidate (2026-11-25)
+## Release candidate
 
-[Preflight run 45707999677](https://github.com/Genentech/susieLMM/actions/runs/45707999677)
-checks the package contents at commit `871e441`. All three full checks have
-zero errors, zero warnings, and only the expected "New submission" NOTE.
-PDF and HTML manuals pass, and all 166 test expectations pass on each platform.
-The standard five-platform/version CI matrix, coverage, and documentation build
-also pass for that commit. The later submission-note edits are excluded from
-the package.
+See [cran-comments.md](../cran-comments.md) for the check results to include
+with the submission.
 
-The selected `susieLMM_0.0.18.tar.gz` has SHA-256:
+[Preflight run 50360444127](https://github.com/Genentech/susieLMM/actions/runs/50360444127)
+built `susieLMM_0.0.21.tar.gz` from the package files in `aa96853`.
+The SHA-256 of the checked archive is
 
 ```text
-51ff42f1167c598140993b75907de93bab7fe2110fb15745fa127d6ae245c078
+4ae12416c8c1ea181f108804452e2967eab2f6d5caf2c2e3f062aa6d77372e60
 ```
-
-Local copies of the candidate and reports are in the ignored `cran-preflight/`
-directory. `cran-comments.md` records the full check environments and results.
-The local macOS R 4.5.1 check also passed its tests, examples, and PDF manual
-with no errors or warnings; its additional NOTEs concerned an unavailable clock
-check and an old local HTML validator. Current Linux and Windows checks validate
-the HTML successfully.
 
 ## Before actual submission
 
 1. Confirm the final version, contributor credits, permission to distribute the
    package, and that the maintainer email can receive CRAN correspondence.
-2. Recheck name availability if submission is delayed. On 2026-11-25 no
+2. Recheck name availability if submission is delayed. On 2026-12-18 no
    case-insensitive conflict was found in the current CRAN package index, CRAN
-   archive, or Bioconductor 3.23 software, annotation, experiment, and workflow
-   indexes.
+   archive, or Bioconductor 3.24 and 3.25 software, annotation, experiment,
+   and workflow indexes.
 3. Select the exact checked tarball and update `cran-comments.md` with its check
    results. Review every NOTE and any changed public URLs before submission.
 4. Optionally run Win-builder after authorizing its external source upload.

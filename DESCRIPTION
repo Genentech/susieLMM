@@ -5,14 +5,15 @@ Authors@R:
     c(person("Benjamin", "Chu", , "chu.benjamin@gene.com", role = c("aut", "cre")),
       person("Genentech, Inc.", role = "cph"))
 Description: Fits sparse linear mixed models using the Sum of Single Effects
-    (SuSiE) framework of Wang et al. (2020) <doi:10.1111/rssb.12388> with a
-    supplied covariance matrix for correlated observations. Estimates sparse
-    regression effects and variance components,
-    and provides posterior inclusion probabilities, credible sets, predictions,
-    and row-level attribution diagnostics.
+    (SuSiE) framework of Wang et al. (2020) <doi:10.1111/rssb.12388>.
+    The extension of Chu et al. (2026) <doi:10.64898/2026.12.07.772064>
+    models correlated observations using a supplied covariance matrix.
+    Estimates sparse regression effects and variance components and provides
+    posterior inclusion probabilities, credible sets, predictions, and
+    row-level attribution diagnostics.
 License: MIT + file LICENSE
 URL: https://genentech.github.io/susieLMM/
-BugReports: https://genentech.github.io/susieLMM/#support
+BugReports: https://github.com/Genentech/susieLMM/issues
 Imports:
     graphics,
     stats,

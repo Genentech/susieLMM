@@ -25,5 +25,6 @@
 ^coverage$
 ^codecov\.yml$
 ^README\.md$
+^CITATION\.cff$
 ^cran-comments\.md$
 ^cran-preflight$
